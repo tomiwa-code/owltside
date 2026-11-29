@@ -55,6 +55,7 @@
 	import { fmtDate, fmtRelative } from '$lib/utils/dates';
 	import { isEventClosed, resolveEventPayoutRequest } from '$lib/utils/event-status';
 	import { settleEvent } from '$lib/utils/settlement';
+	import { scannerShareText } from '$lib/utils/scanner-share';
 	import type { ApprovalRequest, EventItem, OrganizerPayload, OrganizerStats, Settlement } from '$lib/types';
 	import type { PageData } from './$types';
 
@@ -384,17 +385,22 @@
 			: '';
 	const dateLabel = $derived(formatEventDateRange(mainEvent));
 
-	// The scanner targets the currently selected active event when available,
-	// otherwise any active gated event or the bare scanner route.
-	const scannerTarget = $derived(mainEvent ?? scannerEvent ?? activeEvents[0]);
+	// Use the same event as PIN issuance, even when the selected event has no gates.
+	const scannerTarget = $derived(scannerEvent ?? mainEvent);
 	const scannerHref = $derived(
 		scannerTarget ? `/organizer/scan?eventId=${encodeURIComponent(scannerTarget.id)}` : '/organizer/scan'
 	);
 
+	let generatingPin = $state(false);
+	const copyScannerLabel = $derived(currentDeskPin ? 'Copy link & PIN' : 'Copy scanner link');
+	const generatePinLabel = $derived(generatingPin ? 'Generating…' : currentDeskPin ? 'Rotate PIN' : 'Generate PIN');
+
 	async function regenPin() {
+		if (generatingPin) return;
 		// With no gated event yet this issues the standalone terminal PIN, so
 		// the scanner can be armed (PIN → camera → scan) before any event exists.
 		const gateContext = scannerEvent && pinGateName ? { eventId: scannerEvent.id, gate: pinGateName } : null;
+		generatingPin = true;
 		try {
 			const response = await fetch('/api/organizer/gate-token', {
 				method: 'POST', headers: { 'content-type': 'application/json' },
@@ -406,20 +412,23 @@
 			deskPinContext = gateContext ?? { eventId: '', gate: '' };
 			toast(
 				gateContext
-					? `New ${pinGateName} PIN generated. Share it with assigned staff.`
+					? `New ${gateContext.gate} PIN generated. Share it with assigned staff.`
 					: 'New terminal PIN generated. Use it to arm the scanner.',
 				'success'
 			);
 		} catch (error) {
 			toast(error instanceof Error ? error.message : 'Could not generate a gate PIN', 'error');
+		} finally {
+			generatingPin = false;
 		}
 	}
 	async function copyScannerLink() {
+		const pin = currentDeskPin;
 		try {
-			await navigator.clipboard.writeText(`${location.origin}${scannerHref}`);
-			toast('Scanner link copied to clipboard', 'success');
+			await navigator.clipboard.writeText(scannerShareText(`${location.origin}${scannerHref}`, pin));
+			toast(pin ? 'Scanner link and PIN copied. Share only with gate staff.' : 'Scanner link copied', 'success');
 		} catch {
-			toast('Scanner link ready on the gate device', 'info');
+			toast('Nothing was copied. Check clipboard permissions and try again.', 'error');
 		}
 	}
 	function exportCsv() {
@@ -990,29 +999,21 @@
 						<span class="{MONO} px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant">{currentDeskPin ? 'Expires in 6h' : 'PIN not generated'}</span>
 					</div>
 					<p class="text-body-sm text-on-surface-variant mt-3">{currentDeskPin ? `One-time display for ${pinGateName}. Give it to gate staff — they can enter it in their own scanner, even with no event of their own. Generate another to revoke this PIN.` : `Generate a private six-digit PIN for ${pinGateName}. The PIN is required to arm scanning.`}</p>
-					<div class="grid grid-cols-2 gap-2.5 mt-4">
-						<button class="h-9 rounded-md flex items-center justify-center gap-2 bg-surface-container-high border border-surface-glass-border text-on-surface text-body-sm hover:bg-surface-bright transition-colors" onclick={copyScannerLink}>
-							<Copy class="w-3.5 h-3.5" /><span>Copy Scanner Link</span>
-						</button>
-						<button class="h-9 rounded-md flex items-center justify-center gap-2 bg-surface-container-high border border-surface-glass-border text-on-surface text-body-sm hover:bg-surface-bright transition-colors" onclick={regenPin}>
-							<RefreshCw class="w-3.5 h-3.5" /><span>{currentDeskPin ? 'Rotate PIN' : 'Generate PIN'}</span>
-						</button>
-					</div>
 					{:else}
 					<div class="flex items-center justify-between gap-3 mt-2">
 						<span class="font-code text-[30px] leading-9 tracking-[0.18em] {currentDeskPin ? 'text-primary' : 'text-outline-variant'}">{currentDeskPin || '••••••'}</span>
 						<span class="{MONO} px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant">{currentDeskPin ? 'Expires in 6h' : 'PIN not generated'}</span>
 					</div>
 					<p class="text-body-sm text-on-surface-variant mt-3">{currentDeskPin ? 'One-time display for this scanner terminal. Give it to gate staff — they can enter it in their own scanner, even with no event of their own. Generate another to revoke this PIN.' : 'No event needed — generate a terminal PIN to arm the scanner now. Scans check tickets from all your events.'}</p>
+					{/if}
 					<div class="grid grid-cols-2 gap-2.5 mt-4">
-						<button class="h-9 rounded-md flex items-center justify-center gap-2 bg-surface-container-high border border-surface-glass-border text-on-surface text-body-sm hover:bg-surface-bright transition-colors" onclick={copyScannerLink}>
-							<Copy class="w-3.5 h-3.5" /><span>Copy Scanner Link</span>
+						<button class="h-9 rounded-md flex items-center justify-center gap-2 bg-surface-container-high border border-surface-glass-border text-on-surface text-body-sm hover:bg-surface-bright transition-colors disabled:opacity-50" disabled={generatingPin} onclick={copyScannerLink}>
+							<Copy class="w-3.5 h-3.5" /><span>{copyScannerLabel}</span>
 						</button>
-						<button class="h-9 rounded-md flex items-center justify-center gap-2 bg-surface-container-high border border-surface-glass-border text-on-surface text-body-sm hover:bg-surface-bright transition-colors" onclick={regenPin}>
-							<RefreshCw class="w-3.5 h-3.5" /><span>{currentDeskPin ? 'Rotate PIN' : 'Generate PIN'}</span>
+						<button class="h-9 rounded-md flex items-center justify-center gap-2 bg-surface-container-high border border-surface-glass-border text-on-surface text-body-sm hover:bg-surface-bright transition-colors disabled:opacity-50" disabled={generatingPin} onclick={regenPin}>
+							<RefreshCw class="w-3.5 h-3.5" /><span>{generatePinLabel}</span>
 						</button>
 					</div>
-					{/if}
 				</div>
 				<span class="{MONO} text-on-surface-variant block mt-5">Configured Event Gates</span>
 				<div class="flex flex-col gap-2.5 mt-3">
@@ -1600,15 +1601,21 @@
 			<div class="rounded-lg bg-surface-container-high/60 border border-outline-variant/20 p-3">
 				<span class="text-label-badge text-on-surface-variant uppercase tracking-wider">Door scanner PWA access PIN</span>
 				{#if scannerEvent}
-							{#if scannerGates.length > 1}<select bind:value={pinGateName} aria-label="PIN gate" class="w-full h-9 px-3 mt-2 rounded-lg bg-surface-container border border-outline-variant/30 text-body-sm text-on-surface">{#each scannerGates as configured (configured.id)}<option value={configured.name}>{configured.name}</option>{/each}</select>{/if}
+					{#if scannerGates.length > 1}<select bind:value={pinGateName} aria-label="PIN gate" class="w-full h-9 px-3 mt-2 rounded-lg bg-surface-container border border-outline-variant/30 text-body-sm text-on-surface">{#each scannerGates as configured (configured.id)}<option value={configured.name}>{configured.name}</option>{/each}</select>{/if}
 					<div class="flex items-center justify-between gap-2 pt-1"><span class="font-code text-headline-lg-mobile tracking-[0.16em] text-primary">{currentDeskPin || '••••••'}</span><span class="text-label-badge text-on-surface-variant">{currentDeskPin ? 'Expires in 6h' : 'PIN not generated'}</span></div>
 					<p class="text-body-sm text-on-surface-variant pt-2">{currentDeskPin ? `One-time PIN for ${pinGateName}. Staff can use it from their own scanner, even with no event of their own. Generate another to revoke it.` : `Generate a staff PIN for ${pinGateName} before arming this gate scanner.`}</p>
-					<div class="grid grid-cols-2 gap-2 pt-3"><button class="h-9 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface text-body-sm flex items-center justify-center gap-1.5" onclick={copyScannerLink}><Copy class="w-3.5 h-3.5" />Copy scanner link</button><button class="h-9 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface text-body-sm flex items-center justify-center gap-1.5" onclick={regenPin}><RefreshCw class="w-3.5 h-3.5" />{currentDeskPin ? 'Rotate PIN' : 'Generate PIN'}</button></div>
-					{:else}
+				{:else}
 					<div class="flex items-center justify-between gap-2 pt-1"><span class="font-code text-headline-lg-mobile tracking-[0.16em] {currentDeskPin ? 'text-primary' : 'text-outline-variant'}">{currentDeskPin || '••••••'}</span><span class="text-label-badge text-on-surface-variant">{currentDeskPin ? 'Expires in 6h' : 'PIN not generated'}</span></div>
 					<p class="text-body-sm text-on-surface-variant pt-2">{currentDeskPin ? 'One-time PIN for this scanner terminal. Staff can use it from their own scanner, even with no event of their own. Generate another to revoke it.' : 'No event needed — generate a terminal PIN to arm the scanner now. Scans check tickets from all your events.'}</p>
-					<div class="grid grid-cols-2 gap-2 pt-3"><button class="h-9 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface text-body-sm flex items-center justify-center gap-1.5" onclick={copyScannerLink}><Copy class="w-3.5 h-3.5" />Copy scanner link</button><button class="h-9 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface text-body-sm flex items-center justify-center gap-1.5" onclick={regenPin}><RefreshCw class="w-3.5 h-3.5" />{currentDeskPin ? 'Rotate PIN' : 'Generate PIN'}</button></div>
-					{/if}
+				{/if}
+				<div class="grid grid-cols-2 gap-2 pt-3">
+					<button class="h-9 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface text-body-sm flex items-center justify-center gap-1.5 disabled:opacity-50" disabled={generatingPin} onclick={copyScannerLink}>
+						<Copy class="w-3.5 h-3.5" />{copyScannerLabel}
+					</button>
+					<button class="h-9 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface text-body-sm flex items-center justify-center gap-1.5 disabled:opacity-50" disabled={generatingPin} onclick={regenPin}>
+						<RefreshCw class="w-3.5 h-3.5" />{generatePinLabel}
+					</button>
+				</div>
 			</div>
 			<div><span class="text-label-badge uppercase tracking-wider text-on-surface-variant">Configured event gates</span><div class="flex flex-col gap-2 pt-2">{#each terminals as term}<div class="flex items-center justify-between gap-2 rounded-lg bg-surface-container-high/60 border border-outline-variant/20 px-3 py-2"><span class="flex items-center gap-2 min-w-0"><span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span><span class="min-w-0"><span class="block text-body-sm text-on-surface truncate">{term.name}</span><span class="block text-label-badge text-on-surface-variant truncate">{term.sub}</span></span></span><span class="text-label-badge text-on-surface-variant shrink-0">{term.ms}</span></div>{:else}<p class="text-body-sm text-on-surface-variant pt-2">No active terminals reported.</p>{/each}</div></div>
 		</section>
@@ -1786,7 +1793,7 @@
 
 <Sheet open={staffOpen} title="Gate staff access" close={() => (staffOpen = false)}>
 	{#snippet footer()}
-		<button class="w-full h-12 rounded-full bg-primary text-on-primary font-semibold text-body-md" onclick={regenPin}>
+		<button class="w-full h-12 rounded-full bg-primary text-on-primary font-semibold text-body-md disabled:opacity-50" disabled={generatingPin} onclick={regenPin}>
 			{scannerEvent ? 'Generate gate PIN' : 'Generate terminal PIN'}
 		</button>
 	{/snippet}
