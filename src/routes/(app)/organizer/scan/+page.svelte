@@ -34,6 +34,7 @@
 	} from '$lib/utils/qr-scanner';
 	import type { Checkin, OrganizerPayload } from '$lib/types';
 	import { fmtRelative } from '$lib/utils/dates';
+	import { parseScannerPin } from '$lib/utils/scanner-share';
 	import { toast } from '$lib/state/toast.svelte';
 
 	let { data } = $props();
@@ -111,23 +112,27 @@
 		pinError = '';
 	});
 
-	function distributePin(value: string, refs: HTMLInputElement[]) {
-		const numeric = value.replace(/\D/g, '').slice(-6);
-		if (!numeric) return false;
-		digits = Array.from({ length: 6 }, (_, index) => numeric[index] ?? '');
-		pinError = '';
-		refs[Math.min(numeric.length, 5)]?.focus();
-		return true;
-	}
-	function onDigit(i: number, e: Event) {
-		const input = e.target as HTMLInputElement;
-		const numeric = input.value.replace(/\D/g, '');
-		if (numeric.length > 1) {
-			distributePin(numeric, cellRefs);
+	function fillPin(value: string, refs: HTMLInputElement[]) {
+		const pin = parseScannerPin(value);
+		if (!pin) {
+			digits.fill('');
+			pinError = 'Paste the six-digit PIN, with or without its scanner link.';
 			return;
 		}
-		digits[i] = numeric.slice(-1);
-		if (digits[i] && i < 5) cellRefs[i + 1]?.focus();
+		digits = [...pin];
+		pinError = '';
+		refs[5]?.focus();
+	}
+	function onDigit(i: number, e: Event, refs: HTMLInputElement[]) {
+		const input = e.currentTarget as HTMLInputElement;
+		if (input.value.length > 1) {
+			fillPin(input.value, refs);
+		} else {
+			digits[i] = input.value.replace(/\D/g, '');
+			pinError = '';
+			if (digits[i]) refs[i + 1]?.focus();
+		}
+		input.value = digits[i];
 	}
 	async function pasteDigits(e: ClipboardEvent, refs: HTMLInputElement[]) {
 		e.preventDefault();
@@ -135,23 +140,10 @@
 		if (!raw && navigator.clipboard?.readText) {
 			try { raw = await navigator.clipboard.readText(); } catch { /* fallback handled below */ }
 		}
-		if (!distributePin(raw, refs)) pinError = 'Clipboard did not contain a six-digit PIN.';
+		fillPin(raw, refs);
 	}
-	function onBack(i: number, e: KeyboardEvent) {
-		if (e.key === 'Backspace' && !digits[i] && i > 0) cellRefs[i - 1]?.focus();
-	}
-	function onDigitDesk(i: number, e: Event) {
-		const input = e.target as HTMLInputElement;
-		const numeric = input.value.replace(/\D/g, '');
-		if (numeric.length > 1) {
-			distributePin(numeric, cellRefsDesk);
-			return;
-		}
-		digits[i] = numeric.slice(-1);
-		if (digits[i] && i < 5) cellRefsDesk[i + 1]?.focus();
-	}
-	function onBackDesk(i: number, e: KeyboardEvent) {
-		if (e.key === 'Backspace' && !digits[i] && i > 0) cellRefsDesk[i - 1]?.focus();
+	function onBack(i: number, e: KeyboardEvent, refs: HTMLInputElement[]) {
+		if (e.key === 'Backspace' && !digits[i] && i > 0) refs[i - 1]?.focus();
 	}
 	async function activate() {
 		if (!pinComplete || pinBusy) return;
@@ -584,9 +576,9 @@
 								inputmode="numeric"
 								maxlength="1"
 								value={d}
-								oninput={(e) => onDigitDesk(i, e)}
+								oninput={(e) => onDigit(i, e, cellRefsDesk)}
 								onpaste={(e) => pasteDigits(e, cellRefsDesk)}
-								onkeydown={(e) => onBackDesk(i, e)}
+								onkeydown={(e) => onBack(i, e, cellRefsDesk)}
 								aria-label="Digit {i + 1}"
 								class="w-14 h-16 text-center font-display text-headline-md rounded-xl border text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all {d ? 'bg-surface-container-high border-surface-glass-border' : 'bg-surface-container-low border-surface-glass-border'}"
 							/>
@@ -850,14 +842,15 @@
 							inputmode="numeric"
 							maxlength="1"
 							value={d}
-							oninput={(e) => onDigit(i, e)}
+							oninput={(e) => onDigit(i, e, cellRefs)}
 							onpaste={(e) => pasteDigits(e, cellRefs)}
-							onkeydown={(e) => onBack(i, e)}
+							onkeydown={(e) => onBack(i, e, cellRefs)}
 							aria-label="Digit {i + 1}"
 							class="w-12 h-14 text-center font-display text-headline-md rounded-xl border text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all {d ? 'bg-surface-container-high border-outline-variant/50' : 'bg-surface-container-low border-surface-glass-border'}"
 						/>
 					{/each}
 				</div>
+				{#if pinError}<p role="alert" class="text-body-sm text-error">{pinError}</p>{/if}
 				<button
 					type="button"
 					class="w-full max-w-sm h-12 rounded-full bg-primary text-on-primary text-body-md font-semibold disabled:opacity-40 flex items-center justify-center gap-2 glow-primary"

@@ -265,12 +265,14 @@ check-ins table, gate config and organizer RLS.
 
 ### Gate scanner readiness
 
-The dashboard's **Open Ticket Scanner** entry point is always live. It links to
-the first event that has a gate configured, otherwise to the first event, and
-`/organizer/scan` never redirects away: with no event (or an event without a
-gate) the terminal explains the three steps — create the event, add a gate,
-generate the staff PIN — and links straight into the wizard. Only the PIN and
-the gate itself wait for setup.
+The dashboard's **Open Ticket Scanner** opens the selected event if it has a
+gate, otherwise the first active event with a gate. If no gates are configured,
+staff can still use a standalone terminal PIN, even before an event exists.
+
+In **Hardware & Gates**, **Copy scanner link** copies just the URL when no PIN is
+shown. After you generate or rotate a PIN, **Copy link & PIN** puts the displayed
+six digits on a separate line below the URL. Share the message only with gate
+staff. They can paste the whole message or just the PIN into the scanner.
 
 ### Broadcast announcements
 
