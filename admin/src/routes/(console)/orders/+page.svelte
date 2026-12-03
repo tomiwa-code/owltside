@@ -276,7 +276,7 @@
 				<span class="status-dot !h-1.5 !w-1.5"></span>
 				<p class="font-code text-[9px] uppercase tracking-[0.12em] text-[#9c9ca8]">Settlement & webhook dispatch stream</p>
 			</div>
-			<span class="font-code text-[8px] uppercase tracking-[0.08em] text-[#54545f]">Node: wat-ingress-02</span>
+			<span class="font-code text-[8px] uppercase tracking-[0.08em] text-[#54545f]">Server: wat-ingress-02</span>
 		</div>
 		<div class="overflow-x-auto bg-[#0c0c10] px-4 py-3 font-code text-[9.5px] leading-relaxed text-[#8f8f9b]">
 			<p><span class="text-[#5d5d69]">{time(new Date().toISOString())}</span> <span class="text-emerald-300">[HTTP 200]</span> POST /v1/webhooks/paystack/charge.success <span class="text-[#c9c9d4]">order_ref: {selected?.reference ?? 'ORD-9942-NG'}</span> subaccount: {selected?.subaccount ?? 'ACCT_saharatech'}</p>

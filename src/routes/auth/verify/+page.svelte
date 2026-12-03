@@ -271,7 +271,7 @@
 				<span class="{MONO} text-on-surface-variant">Codes expire in 10 minutes • Powered by OWLTSIDE Mesh Protocol</span>
 			</div>
 			<div class="flex items-center justify-center gap-3 mt-6 {MONO} text-on-surface-variant">
-				<span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span> Node: 0x7E3-LAG-01</span>
+				<span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span> Server: 0x7E3-LAG-01</span>
 				<span class="text-outline-variant">/</span>
 				<span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span> Session: #7098F2</span>
 			</div>

@@ -76,7 +76,7 @@
 	<PageHeader
 		title="Platform Settings & System Health"
 		subtitle="Configure financial payout policies, admin credential policy, and monitor infrastructure integrations."
-		crumbs={['sys-cfg', 'node-wat-01']}
+		crumbs={['sys-cfg', 'wat-01']}
 		eyebrow="v4.18.2-prod"
 	>
 		{#snippet actions()}

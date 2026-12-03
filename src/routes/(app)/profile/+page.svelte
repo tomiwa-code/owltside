@@ -307,7 +307,7 @@
 			<div class="relative h-32 overflow-hidden" style="background: linear-gradient(140deg, #312e81 0%, #1e1b4b 45%, #0b1326 100%);">
 				{#if bannerPhoto}<img src={bannerPhoto} alt="Profile banner" class="absolute inset-0 w-full h-full object-cover" />{/if}
 				<div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-surface-container"></div>
-				<span class="absolute top-3 right-4 {MONO} text-on-surface-variant">Node 0x7E3 • {city}</span>
+				<span class="absolute top-3 right-4 {MONO} text-on-surface-variant">{city}</span>
 			</div>
 			<div class="px-6 pb-6 flex flex-wrap items-start gap-6 justify-between">
 				<span class="flex items-start gap-5 -mt-10 relative min-w-0">

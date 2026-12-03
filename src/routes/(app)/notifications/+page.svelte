@@ -130,7 +130,7 @@
 		},
 		promo: {
 			code: 'Capacity_Alert',
-			source: 'Marketplace Node',
+			source: 'Marketplace',
 			icon: Flame,
 			action: { label: 'Get Tickets', href: '/explore' }
 		},
@@ -139,7 +139,7 @@
 			source: 'Owltside Team',
 			icon: Megaphone
 		},
-		system: { code: 'Security_Node', source: 'Mesh Validator', icon: ShieldCheck }
+		system: { code: 'Security', source: 'Mesh Validator', icon: ShieldCheck }
 	};
 
 	const deskItems = $derived((items.data ?? []).filter((n) => !dismissed.includes(n.id)));

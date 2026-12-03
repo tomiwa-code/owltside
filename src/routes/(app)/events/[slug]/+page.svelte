@@ -315,7 +315,7 @@ import type { MessageRequest, ResolvedPromo } from '$lib/types';
 									{#if event.organizer.verified}<BadgeCheck class="w-4 h-4 text-tertiary shrink-0" />{/if}
 								</span>
 								<span class="block text-body-sm text-on-surface-variant truncate pt-0.5">
-									{event.organizer.followers.toLocaleString()} followers • {event.organizer.bio ?? 'Verified host node'}
+									{event.organizer.followers.toLocaleString()} followers • {event.organizer.bio ?? 'Verified host'}
 								</span>
 							</span>
 						</a>
@@ -499,7 +499,7 @@ import type { MessageRequest, ResolvedPromo } from '$lib/types';
 					<div class="flex items-center justify-between gap-4">
 						<h2 class="font-display text-headline-lg text-on-surface border-l-2 border-primary pl-3">Speaker/Performer</h2>
 						{#if visibleSpeakers.length}
-							<button type="button" onclick={() => toast('Full speaker index ships with the agenda node', 'info')} class="text-body-sm text-primary font-semibold hover:underline flex items-center gap-1 shrink-0">
+							<button type="button" onclick={() => toast('Full speaker list coming soon', 'info')} class="text-body-sm text-primary font-semibold hover:underline flex items-center gap-1 shrink-0">
 								View All {visibleSpeakers.length} speaker profiles <ArrowRight class="w-3.5 h-3.5" />
 							</button>
 						{/if}
@@ -893,7 +893,7 @@ import type { MessageRequest, ResolvedPromo } from '$lib/types';
 				<section class="flex flex-col gap-space-sm">
 					<div class="flex items-center justify-between gap-2">
 						<h2 class="font-display text-headline-md text-on-surface">Speaker/Performer</h2>
-						{#if visibleSpeakers.length}<button type="button" onclick={() => toast('Full speaker index ships with the agenda node', 'info')} class="text-label-badge text-primary font-semibold whitespace-nowrap">View all {visibleSpeakers.length}</button>{/if}
+						{#if visibleSpeakers.length}<button type="button" onclick={() => toast('Full speaker list coming soon', 'info')} class="text-label-badge text-primary font-semibold whitespace-nowrap">View all {visibleSpeakers.length}</button>{/if}
 					</div>
 					{#if showSpeakerInviteNotice && currentSpeakerInvite}
 						<SpeakerInviteNotice

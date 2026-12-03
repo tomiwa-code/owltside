@@ -55,7 +55,7 @@
 		<div class="panel p-3.5">
 			<p class="mono-label !text-[7.5px]">Integrity</p>
 			<p class="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-300"><ShieldCheck size={11} /> Verified signature</p>
-			<p class="font-code text-[8px] text-[#5d5d69]">SHA-256 · node 01</p>
+			<p class="font-code text-[8px] text-[#5d5d69]">SHA-256 · Server 01</p>
 		</div>
 	</div>
 
@@ -129,7 +129,7 @@
 					<p class="flex justify-between gap-3"><span class="text-[#6f6f7b]">Write-once storage</span><span class="text-[#dcdce4]">S3 Object Lock (compliance)</span></p>
 					<p class="flex justify-between gap-3"><span class="text-[#6f6f7b]">SIEM export</span><span class="text-[#dcdce4]">Streaming · 4s lag</span></p>
 					<p class="flex justify-between gap-3"><span class="text-[#6f6f7b]">Financial impact</span><span class="font-code text-[#dcdce4]">{record.entityKind === 'order' ? `${money(0)} untouched` : 'n/a'}</span></p>
-					<p class="flex items-center gap-1.5 text-[#6f6f7b]"><Server size={10} /> Primary node: us-west-lagos-01</p>
+					<p class="flex items-center gap-1.5 text-[#6f6f7b]"><Server size={10} /> Primary server: us-west-lagos-01</p>
 				</div>
 			</section>
 

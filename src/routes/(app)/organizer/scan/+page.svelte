@@ -523,7 +523,7 @@
 	<div class="mx-auto w-full max-w-[1400px] px-6 xl:px-10 pt-10 pb-2 flex flex-wrap items-end justify-between gap-4">
 		<div class="min-w-0">
 			<span class="flex items-center gap-2 {MONO} text-on-surface-variant">
-				<span>Gate_Node</span>
+				<span>Gate</span>
 				<span class="text-outline-variant">/</span>
 				<span>Scanner_Terminal</span>
 			</span>
@@ -736,7 +736,7 @@
 			<section class="rounded-xl border border-surface-glass-border bg-surface-container p-6">
 				<div class="flex items-center justify-between gap-3">
 					<h2 class="font-display text-headline-md text-on-surface">Gate Assignment</h2>
-					<span class="{MONO} text-on-surface-variant">Node_0x7E3</span>
+					<span class="{MONO} text-on-surface-variant">Scanner 0x7E3</span>
 				</div>
 				{#if sharedContext}
 					<p class="text-body-sm text-on-surface mt-4">{contextLabel}</p>
