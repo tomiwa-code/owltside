@@ -161,7 +161,7 @@ import type { ResolvedPromo } from '$lib/types';
 	<title>Checkout • Owltside</title>
 </svelte:head>
 
-<!-- ── desktop (md+) "Checkout Node" composition — same design language as the
+<!-- ── desktop (md+) "Checkout" composition — same design language as the
      desktop home/login, themed with Evently Pulse tokens; mobile below unchanged ── -->
 <div class="hidden md:flex flex-col min-h-dvh bg-surface-base text-on-surface">
 	<!-- top bar -->
@@ -180,7 +180,7 @@ import type { ResolvedPromo } from '$lib/types';
 		</nav>
 		<div class="flex flex-wrap items-end justify-between gap-6 pt-4 pb-8 border-b border-surface-glass-border">
 			<div class="flex items-center gap-4 min-w-0">
-				<h1 class="font-display text-display-hero text-on-surface">Checkout Node</h1>
+				<h1 class="font-display text-display-hero text-on-surface">Checkout</h1>
 				<span class="{MONO} bg-surface-container border border-surface-glass-border text-on-surface px-2.5 py-1 rounded mb-2">ID: {orderId}</span>
 			</div>
 			<div class="flex items-center gap-3 rounded-lg border border-surface-glass-border bg-surface-container px-4 py-3 mb-1">
@@ -299,7 +299,7 @@ import type { ResolvedPromo } from '$lib/types';
 						</button>
 					</div>
 				{/if}
-				<p class="text-body-sm text-on-surface-variant pt-3">Community allocations granted via Owltside Lagos node seed pool.</p>
+				<p class="text-body-sm text-on-surface-variant pt-3">Community tickets from the Lagos pool.</p>
 			</div>
 
 			<!-- assurance -->
@@ -333,7 +333,7 @@ import type { ResolvedPromo } from '$lib/types';
 					<div class="flex items-start justify-between gap-4">
 						<div class="min-w-0">
 							<span class="flex items-center gap-2 min-w-0">
-								<span class="{MONO} bg-primary text-on-primary px-2 py-0.5 rounded shrink-0">{event.city} Node</span>
+								<span class="{MONO} bg-primary text-on-primary px-2 py-0.5 rounded shrink-0">{event.city}</span>
 								<span class="{MONO} text-on-surface-variant truncate">{fmtDate(event.startsAt)}</span>
 							</span>
 							<h2 class="font-display text-headline-lg text-on-surface leading-tight pt-3">{event.title}</h2>
@@ -459,7 +459,7 @@ import type { ResolvedPromo } from '$lib/types';
 				<span class="font-display font-bold text-on-surface tracking-tight">OWLTSIDE</span>
 				<span class="{MONO} text-on-surface-variant">Prot-v2.4.1</span>
 			</span>
-			<span class="text-body-sm text-on-surface-variant">© {new Date().getFullYear()} OWLTSIDE Protocol. Engineered for nocturnal creators &amp; urban nodes.</span>
+			<span class="text-body-sm text-on-surface-variant">© {new Date().getFullYear()} OWLTSIDE Protocol. Made for night-time creators and city crowds.</span>
 			<span class="flex items-center gap-6">
 				<a href="/legal#refunds" class="font-code text-label-badge tracking-[0.08em] text-on-surface-variant hover:text-on-surface transition-colors">
 					Refund Policy

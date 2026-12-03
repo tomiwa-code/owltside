@@ -493,7 +493,7 @@
 				<span class="{MONO} text-on-surface-variant">Gate Clearance Type</span>
 				<div class="flex flex-col gap-1 pt-1">
 					{#each [
-						{ key: 'qr', title: 'Instant QR Node', sub: 'Offline cryptographically signed' },
+						{ key: 'qr', title: 'Instant QR tickets', sub: 'Offline cryptographically signed' },
 						{ key: 'turn', title: 'General Turnstile', sub: 'Standard RFID badge or code' }
 					] as row (row.key)}
 						<label class="flex items-start gap-3 px-2 py-2 rounded-lg hover:bg-surface-container-high/60 cursor-pointer transition-colors">
@@ -542,7 +542,7 @@
 							onchange={(e) => apply({ sort: e.currentTarget.value === 'popular' ? null : e.currentTarget.value })}
 							class="h-9 appearance-none pl-3 pr-9 rounded-lg bg-surface-container-high border border-surface-glass-border text-body-sm text-on-surface focus:outline-none focus:border-primary/50"
 						>
-							<option value="popular">Relevance Node</option>
+							<option value="popular">Most relevant</option>
 							<option value="date">Date Ascending</option>
 							<option value="price_asc">Price Low → High</option>
 							<option value="price_desc">Price High → Low</option>
@@ -612,7 +612,7 @@
 					{:else}
 						<div class="col-span-full rounded-xl border border-dashed border-outline-variant/50 p-10 text-center flex flex-col items-center gap-3">
 							<SearchX class="w-8 h-8 text-on-surface-variant" />
-							<p class="text-body-md text-on-surface-variant">No protocol nodes match this filter mesh.</p>
+							<p class="text-body-md text-on-surface-variant">No events match these filters.</p>
 						</div>
 					{/each}
 				</div>
@@ -637,7 +637,7 @@
 						</a>
 					{/each}
 					<span class="{MONO} absolute bottom-3 left-3 bg-surface-base/85 backdrop-blur-md border border-surface-glass-border text-on-surface-variant px-2.5 py-1 rounded">
-						Lagos Mesh • {shown.length} nodes pinned
+						Lagos • {shown.length} events pinned
 					</span>
 				</div>
 			{:else}
@@ -661,7 +661,7 @@
 
 			<!-- load more + sync -->
 			<div class="flex flex-col items-center gap-4 pt-2">
-				<span class="{MONO} text-on-surface-variant">Showing {shown.length} of {displayed.length} Protocol Nodes</span>
+				<span class="{MONO} text-on-surface-variant">Showing {shown.length} of {displayed.length} events</span>
 				{#if visible < displayed.length}
 					<button
 						type="button"
@@ -997,7 +997,7 @@
 		<div class="flex flex-col gap-space-xs">
 			<span class="text-label-badge text-on-surface-variant uppercase tracking-wider">Gate clearance type</span>
 			{#each [
-				{ key: 'qr', title: 'Instant QR node', sub: 'Offline cryptographically signed' },
+				{ key: 'qr', title: 'Instant QR tickets', sub: 'Offline cryptographically signed' },
 				{ key: 'turnstile', title: 'General turnstile', sub: 'Standard RFID badge or code' }
 			] as gate (gate.key)}
 				<label class="flex items-start gap-3 rounded-xl bg-surface-container-low border border-surface-glass-border p-3 cursor-pointer">

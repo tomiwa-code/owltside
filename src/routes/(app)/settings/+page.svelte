@@ -131,12 +131,12 @@
 	<div class="mx-auto w-full max-w-[1400px] px-6 xl:px-10 pt-10 pb-2 flex flex-wrap items-end justify-between gap-4">
 		<div class="min-w-0">
 			<h1 class="font-display text-[30px] leading-9 font-bold tracking-tight text-on-surface">Settings & Identity Controls</h1>
-			<p class="text-body-md text-on-surface-variant mt-2">Operating identity, alert pipelines, on-device pass cache and security posture for this access node.</p>
+			<p class="text-body-md text-on-surface-variant mt-2">Operating identity, alert pipelines, on-device pass cache and security posture for this device.</p>
 		</div>
 		<div class="flex items-center gap-3">
 			<button
 				class="h-10 px-4 rounded-lg flex items-center gap-2 bg-surface-container-high border border-surface-glass-border text-on-surface text-body-sm hover:bg-surface-bright transition-colors"
-				onclick={() => toast('Preferences synced to mesh node 0x7E3', 'success')}
+				onclick={() => toast('Preferences saved', 'success')}
 			>
 				<RefreshCw class="w-4 h-4 text-primary" /><span>Sync Preferences</span>
 			</button>
@@ -237,7 +237,7 @@
 <div class="md:hidden">
 	<TopBar back title="Settings" subtitle="Identity, preferences & security">
 		{#snippet right()}
-			<button aria-label="Sync preferences" onclick={() => toast('Preferences synced to mesh node 0x7E3', 'success')} class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+			<button aria-label="Sync preferences" onclick={() => toast('Preferences saved', 'success')} class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
 				<RefreshCw class="w-4.5 h-4.5" />
 			</button>
 		{/snippet}
@@ -361,7 +361,7 @@
 				<span class="{MONO} px-2 py-0.5 rounded text-accent-emerald bg-accent-emerald/10 border border-accent-emerald/20 shrink-0">Verified</span>
 			</div>
 			{#if session}
-				<form method="POST" action="?/signout" use:enhance><button class="w-full h-10 rounded-lg bg-error/10 border border-error/30 text-error text-body-sm font-semibold flex items-center justify-center gap-2 hover:bg-error/15 transition-colors"><LogOut class="w-4 h-4" /><span>Sign out of this node</span></button></form>
+				<form method="POST" action="?/signout" use:enhance><button class="w-full h-10 rounded-lg bg-error/10 border border-error/30 text-error text-body-sm font-semibold flex items-center justify-center gap-2 hover:bg-error/15 transition-colors"><LogOut class="w-4 h-4" /><span>Sign out of this device</span></button></form>
 				<button
 					type="button"
 					class="w-full h-10 rounded-lg border border-error/40 text-error text-body-sm font-semibold flex items-center justify-center gap-2 hover:bg-error/10 transition-colors"

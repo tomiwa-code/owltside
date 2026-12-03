@@ -494,7 +494,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 
 <svelte:head><title>New Event Wizard • Owltside</title></svelte:head>
 
-<!-- ── desktop (md+) "Create Architecture Node" — basics & tickets blocks per
+<!-- ── desktop (md+) "Create Event" — basics & tickets blocks per
      the desktop design source, themed with Evently Pulse tokens. Steps 3–5 keep
      the existing wizard surface; mobile is unchanged everywhere. ── -->
 {#if step <= 2}
@@ -507,7 +507,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 				<span class="truncate">Draft • New</span>
 			</div>
 			<div class="flex flex-wrap items-end justify-between gap-4 pt-3">
-				<h1 class="font-display text-headline-lg md:text-[34px] leading-tight text-on-surface">Create Architecture Node</h1>
+				<h1 class="font-display text-headline-lg md:text-[34px] leading-tight text-on-surface">Create Event</h1>
 				<div class="flex items-center gap-4 pb-1">
 					<span class="{MONO} text-on-surface-variant">Auto-saved 7m ago</span>
 					<button type="button" onclick={saveDraft} class="h-10 px-4 rounded-lg bg-surface-container border border-surface-glass-border text-body-sm font-semibold text-on-surface flex items-center gap-2 hover:border-primary/40 transition-colors">
@@ -570,7 +570,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 							<span class="{MONO} bg-surface-container-high border border-surface-glass-border text-on-surface px-2 py-0.5 rounded shrink-0">Block A</span>
 							<h2 class="font-display text-headline-md text-on-surface truncate">Event Essentials &amp; Physical Space</h2>
 						</span>
-						<span class="{MONO} text-on-surface-variant shrink-0">Verified Host Node</span>
+						<span class="{MONO} text-on-surface-variant shrink-0">Verified Host</span>
 					</div>
 
 					<div class="flex flex-col gap-2">
@@ -658,7 +658,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 								</label>
 								<span class="col-span-2 block font-code text-[11px] tracking-[0.08em] text-on-surface-variant pt-0.5 truncate">{venue || 'Venue TBA'} • {city || 'City not set'} • 6.4253° N, 3.4219° E</span>
 							</div>
-							<button type="button" onclick={() => toast('Coordinate calibration locked to venue node', 'info')} class="{MONO} text-on-surface underline underline-offset-4 hover:text-primary shrink-0">Calibrate</button>
+							<button type="button" onclick={() => toast('Venue location is fixed', 'info')} class="{MONO} text-on-surface underline underline-offset-4 hover:text-primary shrink-0">Calibrate</button>
 						</div>
 						<div class="relative h-44 rounded-lg overflow-hidden border border-surface-glass-border bg-surface-container-low">
 							<div
@@ -869,7 +869,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 							<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
 							<span class="{MONO} text-on-surface">Live Feed Simulation</span>
 						</span>
-						<span class="{MONO} text-on-surface-variant">Render: 720p Desktop Node</span>
+						<span class="{MONO} text-on-surface-variant">Preview: 720p Desktop</span>
 					</div>
 					<div class="p-5 flex flex-col gap-5">
 						<div class="relative rounded-lg overflow-hidden border border-surface-glass-border">
@@ -884,7 +884,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 							</div>
 							<div class="absolute top-3 right-3 hidden xl:flex flex-col gap-1 w-40 rounded-lg border border-surface-glass-border bg-surface-base/85 backdrop-blur-md p-2.5">
 								<span class="{MONO} text-on-surface-variant">Event Title</span>
-								<span class="text-[11px] text-on-surface truncate">{title || 'Untitled node'}</span>
+								<span class="text-[11px] text-on-surface truncate">{title || 'Untitled event'}</span>
 								<span class="{MONO} text-on-surface-variant pt-1">Date &amp; Time</span>
 								<span class="text-[11px] text-on-surface">{date ? fmtDate(date) : 'Date TBA'} → {dateEnd ? `${fmtDate(dateEnd)} ${timeEnd}` : 'Date TBA'}</span>
 								<span class="{MONO} text-on-surface-variant pt-1">Capacity</span>
@@ -892,7 +892,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 							</div>
 						</div>
 						<div>
-							<h3 class="font-display text-headline-md text-on-surface leading-tight">{title || 'Untitled node'}</h3>
+							<h3 class="font-display text-headline-md text-on-surface leading-tight">{title || 'Untitled event'}</h3>
 							<span class="flex items-center gap-1.5 text-body-sm text-on-surface-variant pt-1 min-w-0">
 								<MapPin class="w-3.5 h-3.5 shrink-0" />
 								<span class="truncate">{venue || 'Venue TBA'}, {city} • {date ? fmtDate(date) : 'Date TBA'}–{dateEnd ? fmtDate(dateEnd) : 'Date TBA'}</span>
@@ -1309,12 +1309,12 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 
 				</div>
 
-				<!-- gate nodes -->
+				<!-- entrance gates -->
 				<div class="rounded-xl border border-surface-glass-border bg-surface-container p-5 flex flex-col gap-4">
 					<div class="flex items-center justify-between gap-3">
 						<span class="flex items-center gap-2.5">
 							<Smartphone class="w-4.5 h-4.5 text-primary" />
-							<span class="font-display text-headline-md text-on-surface">Physical Gate Nodes</span>
+							<span class="font-display text-headline-md text-on-surface">Entrances</span>
 						</span>
 						<span class="{MONO} text-on-surface-variant">{gates.length} Active Gates</span>
 					</div>
@@ -1347,7 +1347,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 						</div>
 					{/each}
 					<button type="button" onclick={() => (gates = [...gates, { name: 'New Gate', staff: 2 }])} class="h-11 rounded-lg border border-surface-glass-border bg-surface-container-high/60 text-on-surface-variant text-body-sm font-medium flex items-center justify-center gap-2 hover:border-primary/40 hover:text-on-surface transition-colors">
-						<Plus class="w-4 h-4" /> Add Entrance / Turnstile Node
+						<Plus class="w-4 h-4" /> Add Entrance
 					</button>
 				</div>
 
@@ -1581,7 +1581,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 						</div>
 						<div class="absolute inset-x-0 bottom-0 p-6">
 							<span class="{MONO} text-tertiary">{(categoryLabel || 'Event').toUpperCase()} SUMMIT</span>
-							<h2 class="font-display text-headline-lg md:text-[32px] leading-tight text-on-surface pt-2">{title || 'Untitled node'}</h2>
+							<h2 class="font-display text-headline-lg md:text-[32px] leading-tight text-on-surface pt-2">{title || 'Untitled event'}</h2>
 							<span class="flex flex-wrap items-center gap-4 pt-2 text-body-sm text-on-surface-variant">
 								<span class="flex items-center gap-1.5"><CalendarDays class="w-4 h-4 text-primary" /> {date ? fmtDate(date) : 'Date TBA'} – {dateEnd ? `${fmtDate(dateEnd)} · ${timeEnd} WAT` : 'Date TBA'}</span>
 								<span class="flex items-center gap-1.5 min-w-0"><MapPin class="w-4 h-4 text-primary shrink-0" /> <span class="truncate">{venue}, {city}</span></span>
@@ -1997,7 +1997,7 @@ import type { Profile, WizardSpeaker } from '$lib/types';
 						<span class="absolute top-2 left-2 px-2 py-1 rounded bg-surface-base/85 text-label-badge text-on-surface">GPS: 6.4253° N, 3.4219° E</span>
 						<span class="absolute top-2 right-2 px-2 py-1 rounded bg-surface-base/85 text-label-badge text-accent-emerald">Live radar locked</span>
 					</div>
-					<div class="p-3 flex items-center justify-between gap-2"><span class="min-w-0"><span class="block text-label-badge text-on-surface-variant">Physical venue &amp; coordinates</span><span class="block text-body-sm text-on-surface truncate pt-1">{venue || 'Venue TBA'} · {city}</span></span><button type="button" class="text-label-badge text-primary font-semibold shrink-0" onclick={() => toast('Coordinate calibration locked to venue node', 'info')}>Calibrate</button></div>
+					<div class="p-3 flex items-center justify-between gap-2"><span class="min-w-0"><span class="block text-label-badge text-on-surface-variant">Physical venue &amp; coordinates</span><span class="block text-body-sm text-on-surface truncate pt-1">{venue || 'Venue TBA'} · {city}</span></span><button type="button" class="text-label-badge text-primary font-semibold shrink-0" onclick={() => toast('Venue location is fixed', 'info')}>Calibrate</button></div>
 				</div>
 				<div class="rounded-xl bg-surface-container border border-surface-glass-border overflow-hidden">
 					{#if coverUrl}

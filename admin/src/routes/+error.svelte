@@ -33,7 +33,7 @@
 	<div class="w-full max-w-[520px]">
 		<div class="mb-6 flex items-center justify-between">
 			<Logo href="/dashboard" />
-			<span class="font-code text-[8.5px] uppercase tracking-[0.14em] text-[#6f6f7b]">Node WAT-01</span>
+			<span class="font-code text-[8.5px] uppercase tracking-[0.14em] text-[#6f6f7b]">WAT-01</span>
 		</div>
 
 		<section class="panel overflow-hidden">

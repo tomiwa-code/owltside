@@ -168,7 +168,7 @@
 	<div class="ml-auto flex shrink-0 items-center gap-1.5">
 		<div class="hidden items-center gap-2 rounded-md border border-[#2b2b33] bg-[#17171d] px-2 py-1.5 xl:flex">
 			<span class="status-dot !h-1 !w-1"></span>
-			<span class="font-code text-[9px] uppercase tracking-[0.1em] text-[#8f8f9b]">WAT Node 01</span>
+			<span class="font-code text-[9px] uppercase tracking-[0.1em] text-[#8f8f9b]">WAT-01</span>
 			<span class="font-code text-[9px] text-[#5d5d69]">//</span>
 			<span class="font-code text-[9px] text-[#c6bcff]">12ms</span>
 		</div>

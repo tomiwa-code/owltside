@@ -81,7 +81,7 @@
 					</div>
 					<p class="text-body-sm text-on-surface-variant leading-relaxed pt-3">
 						Tamper-evident HMAC tickets minted the moment you join. Dynamic keys rotate at
-						sub-minute intervals, signed by venue node hardware — no passwords to leak.
+						sub-minute intervals, signed by venue ticket hardware — no passwords to leak.
 					</p>
 					<div class="flex items-center gap-5 pt-4">
 						<span class="flex items-center gap-1.5 {MONO} text-on-surface-variant">

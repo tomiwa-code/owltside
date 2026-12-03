@@ -8,7 +8,6 @@
 		ArrowLeft,
 		BadgeCheck,
 		Compass,
-		Lock,
 		Mail,
 		Send,
 		ShieldCheck
@@ -85,7 +84,7 @@
 					</div>
 					<p class="text-body-sm text-on-surface-variant leading-relaxed pt-3">
 						Tamper-evident HMAC tickets. Zero scalping guaranteed. Dynamic keys rotate at
-						sub-minute intervals directly signed by venue node hardware.
+						sub-minute intervals directly signed by venue ticket hardware.
 					</p>
 					<div class="flex items-center gap-5 pt-4">
 						<span class="flex items-center gap-1.5 {MONO} text-on-surface-variant">
@@ -147,12 +146,7 @@
 						</p>
 					</div>
 
-					<div class="flex items-center gap-2 bg-surface-base border border-surface-glass-border px-3 py-2.5 rounded-lg">
-						<Lock class="w-4 h-4 text-accent-emerald shrink-0" />
-						<span class="text-body-sm text-on-surface-variant truncate">Passwordless &amp; Instant Passcode Authentication</span>
-					</div>
-
-					<button
+				<button
 						disabled={submitting || googleLoading}
 						class="w-full h-12 rounded-lg bg-primary text-on-primary text-body-md font-semibold flex items-center justify-center gap-2 transition-colors hover:bg-primary-container glow-primary disabled:opacity-50"
 						type="submit"
@@ -284,11 +278,6 @@
 				<p class="text-body-sm text-outline flex items-center gap-1.5 mt-0.5">
 					<Mail class="w-4 h-4 text-on-surface" /> We'll send a 6-digit login verification code to your email.
 				</p>
-			</div>
-
-			<div class="flex items-center gap-space-xs bg-surface-base border border-surface-glass-border px-3 py-2 rounded-lg">
-				<Lock class="w-4 h-4 text-accent-emerald" />
-				<span class="text-body-sm text-on-surface-variant truncate">Passwordless & Instant Passcode Authentication</span>
 			</div>
 
 			<button
