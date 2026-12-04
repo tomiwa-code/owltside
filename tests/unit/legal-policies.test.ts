@@ -57,10 +57,15 @@ describe('Owltside Nigeria legal policies (/legal)', () => {
 		expect(text).toContain('Pending Approval');
 
 		// Official Owltside contacts
-		const mailLinks = container.querySelectorAll('a[href="mailto:owltside.app@gmail.com"]');
+		const mailLinks = container.querySelectorAll('a[href="mailto:support@owltside.com"]');
 		const telLinks = container.querySelectorAll('a[href="tel:+2349071401036"]');
+		const waLinks = container.querySelectorAll('a[href="https://wa.me/2349071401036"]');
 		expect(mailLinks.length).toBeGreaterThan(0);
 		expect(telLinks.length).toBeGreaterThan(0);
+		expect(waLinks.length).toBeGreaterThan(0);
+		expect(text).toContain('support@owltside.com');
+		expect(text).toContain('WhatsApp');
+		expect(text).not.toContain('owltside.app@gmail.com');
 
 		// Zero leftover Tix / Festival Coins / placeholder references
 		expect(text).not.toMatch(/Festival Coins/i);
@@ -85,7 +90,7 @@ describe('Settings → Help & Legal links', () => {
 		expect(screen.getByRole('link', { name: 'Licenses & attribution' })).toHaveAttribute('href', '/legal#licenses');
 		expect(screen.getByRole('link', { name: /Help Center/i })).toHaveAttribute(
 			'href',
-			'mailto:owltside.app@gmail.com?subject=Owltside%20Support'
+			'mailto:support@owltside.com?subject=Owltside%20Support'
 		);
 	});
 });
