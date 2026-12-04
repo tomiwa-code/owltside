@@ -85,27 +85,22 @@ afterEach(() => {
 	Object.assign(page.data, layoutData);
 });
 
-describe('splash loading progress', () => {
-	it('animates the loading bar from 0% to 100% before navigating to the homepage when signed in', async () => {
-		vi.useFakeTimers();
-		page.data.session = session;
-		render(SplashPage);
+describe('landing page is a crawlable front door', () => {
+	it('renders the event catalogue for guests and redirects a signed-in visitor straight to the feed', async () => {
+		const event = { ...demoEvents[0], featured: true };
+		const data = { origin: 'https://owltside.example', upcoming: [event], featured: event, cities: [{ city: 'Lagos', count: 1 }] };
+
+		const { unmount } = render(SplashPage, { props: { data: data as never } });
 		await tick();
-
-		const bar = screen.getByRole('progressbar', { name: 'Loading Owltside' });
-		expect(bar).toHaveAttribute('aria-valuenow', '0');
-		expect(screen.getByText('0%')).toBeInTheDocument();
+		// A guest (or a crawler) gets real content and a real H1 — not a progress bar.
+		expect(screen.getByRole('heading', { level: 1, name: /Find your next event in Nigeria/i })).toBeInTheDocument();
+		expect(screen.getAllByRole('link', { name: new RegExp(event.title) }).length).toBeGreaterThan(0);
 		expect(mocks.goto).not.toHaveBeenCalled();
+		unmount();
 
-		await vi.advanceTimersByTimeAsync(180);
-		const midProgress = Number(bar.getAttribute('aria-valuenow'));
-		expect(midProgress).toBeGreaterThan(0);
-		expect(midProgress).toBeLessThan(100);
-		expect(mocks.goto).not.toHaveBeenCalled();
-
-		await vi.advanceTimersByTimeAsync(4_000);
-		expect(bar).toHaveAttribute('aria-valuenow', '100');
-		expect(screen.getByText('100%')).toBeInTheDocument();
+		page.data.session = session;
+		render(SplashPage, { props: { data: data as never } });
+		await tick();
 		expect(mocks.goto).toHaveBeenCalledWith('/home', { replaceState: true });
 	});
 });

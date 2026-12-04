@@ -9,6 +9,7 @@ import {
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { env as privateEnv } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
+import { SUPPORT_MAILTO_URL } from '$lib/constants/contact';
 
 export interface PushSubscriptionRecord {
 	endpoint: string;
@@ -118,7 +119,7 @@ export function resolveVapidKeys(): { publicKey: string; privateKey: string; sub
 		''
 	).trim();
 	const explicitPrivate = (privateEnv.VAPID_PRIVATE_KEY || '').trim();
-	const subject = (privateEnv.VAPID_SUBJECT || 'mailto:support@owltside.com').trim();
+	const subject = (privateEnv.VAPID_SUBJECT || SUPPORT_MAILTO_URL).trim();
 
 	if (explicitPublic && explicitPrivate) {
 		return { publicKey: explicitPublic, privateKey: explicitPrivate, subject };

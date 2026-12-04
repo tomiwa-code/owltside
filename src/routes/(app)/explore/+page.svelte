@@ -37,6 +37,16 @@
 	import { formatMoney } from '$lib/utils/money';
 	import { NIGERIAN_STATES } from '$lib/constants/nigeria-states';
 	import type { CategoryId, EventItem } from '$lib/types';
+	import Seo from '$lib/seo/Seo.svelte';
+	import SiteFooter from '$components/SiteFooter.svelte';
+	import { stateOf } from '$lib/utils/location-facets';
+	import {
+		breadcrumbJsonLd,
+		itemListJsonLd,
+		organizationJsonLd,
+		siteOrigin,
+		websiteJsonLd
+	} from '$lib/seo/site';
 
 	let { data } = $props();
 
@@ -53,7 +63,9 @@
 	function setTab(t: 'events' | 'users' | 'venues') {
 		apply({ tab: t === 'events' ? null : t });
 	}
-	let zone = $state((NIGERIAN_STATES as readonly string[]).includes(requestedZone) ? requestedZone : '');
+	// `zone` is a state name (or "Abuja"); it comes from a link, so accept any
+	// short, well-formed value rather than silently dropping an unknown one.
+	let zone = $state(/^[A-Za-z .'-]{2,40}$/.test(requestedZone) ? requestedZone : '');
 	let maxPrice = $state(Number(params.get('maxPrice') ?? 250_000));
 	let freeOnlyDesk = $state(params.get('freeOnly') === '1' || params.get('free') === '1');
 	let gateQR = $state(params.get('gateQR') !== '0');
@@ -92,7 +104,11 @@
 			const mp = Math.min(...e.tiers.map((t) => t.price));
 			if (mp > maxPrice) return false;
 			if (freeOnlyDesk && mp !== 0) return false;
-			if (zone && !`${e.venue} ${e.city}`.toLowerCase().includes(zone.toLowerCase()))
+			if (
+				zone &&
+				stateOf(e).toLowerCase() !== zone.toLowerCase() &&
+				!`${e.venue} ${e.city}`.toLowerCase().includes(zone.toLowerCase())
+			)
 				return false;
 			const modes = (e.gates ?? []).flatMap((g) => g.modes);
 			const hasQR = modes.includes('QR') || modes.length === 0;
@@ -101,6 +117,89 @@
 		})
 	);
 	const shown = $derived(displayed.slice(0, visible));
+
+	/* ── SEO ──────────────────────────────────────────────────────────────
+	   Three kinds of URL exist here:
+
+	   · /explore                          — the hub. Indexable, self-canonical.
+	   · /explore?zone=Lagos               — a real "events in Lagos" landing
+	     /explore?category=music            page with its own copy and results.
+	                                        Indexable, self-canonical: this is
+	                                        the long tail that actually ranks.
+	   · /explore?q=…&maxPrice=…&gateQR=…  — a working view / search state for
+	                                        one visitor. Near-duplicate for a
+	                                        crawler, so noindex + canonical back
+	                                        to the hub.                                   
+	*/
+	const origin = $derived(siteOrigin(page.url.origin));
+	const FACET_PARAMS = ['zone', 'category', 'free'];
+	const paramKeys = $derived([...params.keys()].filter((key) => key !== 'view' && key !== 'tab'));
+	const hasQuery = $derived(Boolean(params.get('q')));
+	const isFacetOnly = $derived(
+		paramKeys.length > 0 &&
+			paramKeys.every((key) => FACET_PARAMS.includes(key)) &&
+			!hasQuery
+	);
+	const robots = $derived(isFacetOnly || paramKeys.length === 0 ? 'index' : 'noindex, follow');
+	const city = $derived(zone || (params.get('zone') ?? ''));
+	const categoryName = $derived(
+		categories.find((entry) => entry.id === (params.get('category') ?? ''))?.label ?? ''
+	);
+	const seo = $derived.by(() => {
+		const canonicalQuery = (() => {
+			if (!isFacetOnly) return '';
+			const keep = new URLSearchParams();
+			if (city) keep.set('zone', city);
+			const category = params.get('category');
+			if (category) keep.set('category', category);
+			if (params.get('free') === '1') keep.set('free', '1');
+			const query = keep.toString();
+			return query ? `?${query}` : '';
+		})();
+
+		if (hasQuery) {
+			return {
+				title: `“${params.get('q')}” — event search results | Owltside`,
+				description: `Events matching “${params.get('q')}” on Owltside — titles, venues, cities and categories of published events in Nigeria.`,
+				heading: `Results for “${params.get('q')}”`,
+				path: '/explore'
+			};
+		}
+		if (city) {
+			return {
+				title: `${categoryName ? `${categoryName} ` : ''}events in ${city} — tickets & dates | Owltside`,
+				description: `Browse ${categoryName ? `${categoryName.toLowerCase()} ` : ''}events in ${city}, Nigeria: dates, venues, prices in NGN and instant QR gate passes on Owltside.`,
+				heading: `${categoryName ? `${categoryName} ` : ''}Events in ${city}`,
+				path: `/explore${canonicalQuery}`
+			};
+		}
+		if (categoryName) {
+			return {
+				title: `${categoryName} events in Nigeria — tickets on Owltside`,
+				description: `Find ${categoryName.toLowerCase()} events across Nigeria on Owltside: verified listings, NGN pricing, instant ticketing and QR gate check-in.`,
+				heading: `${categoryName} events in Nigeria`,
+				path: `/explore${canonicalQuery}`
+			};
+		}
+		return {
+			title: 'Explore events in Nigeria — concerts, conferences & more | Owltside',
+			description: 'Search every published event in Nigeria: Lagos concerts, Abuja conferences, workshops and free community meetups. Filter by city, date, price and category, then buy tickets in NGN.',
+			heading: 'Explore events in Nigeria',
+			path: '/explore'
+		};
+	});
+	const jsonLd = $derived([
+		organizationJsonLd(origin),
+		websiteJsonLd(origin),
+		breadcrumbJsonLd(
+			[
+				{ name: 'Home', path: '/' },
+				{ name: 'Explore events', path: '/explore' }
+			],
+			origin
+		),
+		itemListJsonLd(displayed, origin, 'Events on Owltside')
+	]);
 
 	const activeChips = $derived.by(() => {
 		const chips: { label: string; clear: () => void }[] = [];
@@ -323,7 +422,14 @@
 	);
 </script>
 
-<svelte:head><title>Explore • Owltside</title></svelte:head>
+<Seo
+	title={seo.title}
+	description={seo.description}
+	path={seo.path}
+	{robots}
+	{origin}
+	{jsonLd}
+/>
 {#if navigating.to}<p role="status" class="px-gutter py-2 text-primary">Searching…</p>{/if}
 {#if data.searchError}<p role="alert" class="px-gutter py-3 text-error">{data.searchError}</p>{/if}
 
@@ -336,6 +442,7 @@
 	<!-- search band with tabs -->
 	<div class="border-b border-surface-glass-border bg-surface-container-low/60">
 		<div class="mx-auto w-full max-w-[1400px] px-6 xl:px-10 pt-4">
+			<h1 class="font-display text-headline-lg text-on-surface pb-2">{seo.heading}</h1>
 			<!-- tabs above search bar -->
 			<div role="tablist" aria-label="Search categories" class="flex items-center gap-2 pb-3">
 				{#each ([
@@ -1020,3 +1127,5 @@
 	</div>
 </Sheet>
 </div>
+
+<SiteFooter />

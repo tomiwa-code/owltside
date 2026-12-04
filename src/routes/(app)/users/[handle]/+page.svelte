@@ -27,6 +27,16 @@
 	import { toast } from '$lib/state/toast.svelte';
 	import { hasEventEnded } from '$lib/utils/event-status';
 import type { EventItem } from '$lib/types';
+	import Seo from '$lib/seo/Seo.svelte';
+	import {
+		SITE_OG_IMAGE,
+		breadcrumbJsonLd,
+		organizationJsonLd,
+		profileJsonLd,
+		profileSeoDescription,
+		profileSeoTitle,
+		siteOrigin
+	} from '$lib/seo/site';
 
 	let { data } = $props();
 	const profile = $derived(data.profile);
@@ -38,6 +48,19 @@ import type { EventItem } from '$lib/types';
 	let followingOpen = $state(false);
 	// You cannot report your own profile.
 	const isOwnProfile = $derived(page.data.session?.userId === profile.id);
+	const origin = $derived(siteOrigin(page.url.origin));
+	const jsonLd = $derived([
+		organizationJsonLd(origin),
+		breadcrumbJsonLd(
+			[
+				{ name: 'Home', path: '/' },
+				{ name: 'Explore events', path: '/explore' },
+				{ name: profile.name, path: `/users/${profile.handle}` }
+			],
+			origin
+		),
+		profileJsonLd(profile, data.events ?? [], origin)
+	]);
 	let reportOpen = $state(false);
 
 	const isPastEvent = (event: EventItem) => hasEventEnded(event) || event.status === 'closed';
@@ -98,7 +121,16 @@ import type { EventItem } from '$lib/types';
 
 </script>
 
-<svelte:head><title>{profile.name} • Owltside</title></svelte:head>
+<Seo
+	title={profileSeoTitle(profile)}
+	description={profileSeoDescription(profile)}
+	path="/users/{profile.handle}"
+	type="profile"
+	image={profile.avatarUrl ?? SITE_OG_IMAGE}
+	robots="index"
+	{origin}
+	{jsonLd}
+/>
 
 <!-- ── Desktop console (md+) — mirrors app header + community profile ── -->
 <!-- ── Desktop (md+) — Profile & Pass Portfolio layout (mirrors /profile) but bound to visited profile data ── -->
@@ -107,7 +139,12 @@ import type { EventItem } from '$lib/types';
 
 	<div class="mx-auto w-full max-w-[1400px] px-6 xl:px-10 pt-10 pb-2 flex flex-wrap items-end justify-between gap-4">
 		<div class="min-w-0">
-			<h1 class="font-display text-[30px] leading-9 font-bold tracking-tight text-on-surface">Profile & Pass Portfolio</h1>
+			<p class="font-code text-[11px] uppercase tracking-[0.14em] text-on-surface-variant">Profile &amp; pass portfolio</p>
+			<!-- The page H1 is the person, not the template title: "Profile & Pass
+			     Portfolio" repeated on every profile URL tells a crawler nothing. -->
+			<h1 class="mt-1 font-display text-[30px] leading-9 font-bold tracking-tight text-on-surface">
+				{profile.name}{#if profile.verified}<span class="sr-only"> (verified)</span>{/if}
+			</h1>
 			<p class="text-body-md text-on-surface-variant mt-2">Public identity, vault readiness and the pass calendar for {profile.name}.</p>
 		</div>
 		<div class="flex items-center gap-3">

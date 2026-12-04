@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import {
 		ArrowLeft,
 		Database,
@@ -7,16 +8,37 @@
 		Landmark,
 		Mail,
 		MapPin,
+		MessageCircle,
 		Phone,
 		ScrollText,
 		ShieldCheck,
 		Ticket,
 		Undo2
 	} from '@lucide/svelte';
+	import {
+		SUPPORT_EMAIL,
+		SUPPORT_MAILTO_URL,
+		SUPPORT_PHONE_DISPLAY,
+		SUPPORT_TEL_URL,
+		SUPPORT_WHATSAPP_URL
+	} from '$lib/constants/contact';
 	import SocialLinks from '$components/SocialLinks.svelte';
 	import ThemeToggle from '$components/ThemeToggle.svelte';
+	import Seo from '$lib/seo/Seo.svelte';
+	import { breadcrumbJsonLd, organizationJsonLd, siteOrigin } from '$lib/seo/site';
 
 	const updated = '27 November, 2026';
+	const origin = siteOrigin(page.url?.origin);
+	const jsonLd = [
+		organizationJsonLd(origin),
+		breadcrumbJsonLd(
+			[
+				{ name: 'Home', path: '/' },
+				{ name: 'Legal & policies', path: '/legal' }
+			],
+			origin
+		)
+	];
 
 	const sections = [
 		{ id: 'refunds', label: 'Refund Policy', shortLabel: 'Refunds', icon: Undo2 },
@@ -65,13 +87,14 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Legal, Terms, Privacy &amp; Refund Policies • Owltside</title>
-	<meta
-		name="description"
-		content="Read Owltside's Refund Policy, Terms of Use, Privacy Policy, Ticket Services Agreement, and Cookie Policy for operations in Nigeria."
-	/>
-</svelte:head>
+<Seo
+	title="Legal, Terms, Privacy & Refund Policies | Owltside"
+	description="Read Owltside's Refund Policy, Terms of Use, Privacy Policy, Ticket Services Agreement and Cookie Policy for event ticketing operations in Nigeria."
+	path="/legal"
+	robots="index"
+	{origin}
+	{jsonLd}
+/>
 
 <div class="min-h-dvh bg-surface-base text-on-surface">
 	<header class="sticky top-0 z-40 h-16 border-b border-surface-glass-border bg-surface-base/90 backdrop-blur-xl">
@@ -123,16 +146,20 @@
 						</div>
 					</div>
 
-					<div class="rounded-xl border border-surface-glass-border bg-surface-container-high/60 p-4 lg:w-72 shrink-0">
+					<div id="support" class="scroll-mt-24 rounded-xl border border-surface-glass-border bg-surface-container-high/60 p-4 lg:w-72 shrink-0">
 						<p class="font-code text-[11px] tracking-[0.12em] uppercase text-on-surface-variant">Official Contact</p>
 						<div class="mt-2.5 flex flex-col gap-2 text-body-sm">
-							<a href="mailto:owltside.app@gmail.com" class="inline-flex items-center gap-2 text-primary hover:underline break-all">
+							<a href={SUPPORT_MAILTO_URL} class="inline-flex items-center gap-2 text-primary hover:underline break-all">
 								<Mail class="h-4 w-4 shrink-0" />
-								<span>owltside.app@gmail.com</span>
+								<span>{SUPPORT_EMAIL}</span>
 							</a>
-							<a href="tel:+2349071401036" class="inline-flex items-center gap-2 text-on-surface hover:text-primary">
+							<a href={SUPPORT_TEL_URL} class="inline-flex items-center gap-2 text-on-surface hover:text-primary">
 								<Phone class="h-4 w-4 shrink-0 text-primary" />
-								<span>+234 907 140 1036</span>
+								<span>{SUPPORT_PHONE_DISPLAY} <span class="text-xs text-on-surface-variant">(Call or WhatsApp)</span></span>
+							</a>
+							<a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer external" class="inline-flex items-center gap-2 text-on-surface hover:text-primary">
+								<MessageCircle class="h-4 w-4 shrink-0 text-primary" />
+								<span>WhatsApp · {SUPPORT_PHONE_DISPLAY}</span>
 							</a>
 							<span class="inline-flex items-center gap-2 text-xs text-on-surface-variant">
 								<MapPin class="h-4 w-4 shrink-0 text-primary" />
@@ -250,7 +277,7 @@
 
 							<div class="callout">
 								<p>
-									<strong>How to Request a Refund or Help:</strong> If you experience any of the circumstances above, please submit a refund request directly from your Gate Pass under <a href="/tickets">Tickets</a>, reach out to the Event Organiser via their Owltside profile/event page, or contact Owltside Support at <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a> or <a href="tel:+2349071401036">+234 907 140 1036</a>.
+									<strong>How to Request a Refund or Help:</strong> If you experience any of the circumstances above, please submit a refund request directly from your Gate Pass under <a href="/tickets">Tickets</a>, reach out to the Event Organiser via their Owltside profile/event page, or contact Owltside Support at <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a>, by phone at <a href={SUPPORT_TEL_URL}>{SUPPORT_PHONE_DISPLAY}</a>, or on <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer external">WhatsApp</a>.
 								</p>
 							</div>
 						</div>
@@ -282,7 +309,7 @@
 
 							<h3>2. Who We Are &amp; Definitions</h3>
 							<p>
-								2.1 The Platform is operated by Owltside in Lagos, Federal Republic of Nigeria. Owltside currently operates exclusively in Nigeria, and all financial transactions on the Platform are conducted in Nigerian Naira (NGN). Our official phone number is <a href="tel:+2349071401036">+234 907 140 1036</a> and our official email address is <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a>.
+								2.1 The Platform is operated by Owltside in Lagos, Federal Republic of Nigeria. Owltside currently operates exclusively in Nigeria, and all financial transactions on the Platform are conducted in Nigerian Naira (NGN). Our official phone number (call or WhatsApp) is <a href={SUPPORT_TEL_URL}>{SUPPORT_PHONE_DISPLAY}</a> (also on <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer external">WhatsApp</a>) and our official email address is <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a>.
 							</p>
 							<p>
 								We may revise these Platform Terms of Use at any time by updating this page. You should check the Platform from time to time to review the current T&amp;C, as they are binding on you. In this T&amp;C, save where the context otherwise requires, references to an individual include his/her personal representatives, the singular includes the plural and vice versa, and any gender includes any other gender.
@@ -307,7 +334,7 @@
 								<strong>3.2 Acceptance:</strong> By accessing, browsing, registering on, or using the Platform — including ticking the agreement and age-confirmation checkboxes during account creation or continuing with Google sign-in — you acknowledge that you have read, understood, and agreed to be legally bound by this T&amp;C, our <a href="#privacy">Privacy Policy</a>, and our <a href="#refunds">Refund Policy</a>. If you do not agree, do not access or use the Platform.
 							</p>
 							<p>
-								<strong>3.3 Electronic Delivery &amp; Amendments:</strong> Your use of the Platform is governed by the version of the T&amp;C in effect on the date you access the Platform. We reserve the right to amend, vary, or update this T&amp;C at any time. Continued use after updated terms are published constitutes acceptance of the revised T&amp;C. Owltside provides the Platform electronically via our web app and PWA; queries and complaints should be directed to <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a>.
+								<strong>3.3 Electronic Delivery &amp; Amendments:</strong> Your use of the Platform is governed by the version of the T&amp;C in effect on the date you access the Platform. We reserve the right to amend, vary, or update this T&amp;C at any time. Continued use after updated terms are published constitutes acceptance of the revised T&amp;C. Owltside provides the Platform electronically via our web app and PWA; queries and complaints should be directed to <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a>.
 							</p>
 
 							<h3>4. Unified Accounts, Passwordless Authentication &amp; Operating Identities</h3>
@@ -318,7 +345,7 @@
 								4.2 To create a User Profile, we require your full name, a unique username (<code>@handle</code>, 3–24 letters, numbers, or underscores; subject to a 30-day cooldown between username changes), and a valid email address, and may request your phone number, Nigerian city/state, legal identity details, or bank payout details (“Personal Information”) depending on the features you use. You agree to provide true, accurate, current, and complete information, authorize Us to verify your information from independent sources, and promptly keep your details up to date.
 							</p>
 							<p>
-								4.3 <strong>Passwordless Sign-In &amp; Account Security:</strong> Owltside uses passwordless authentication via <strong>6-digit Email One-Time Passcodes (OTP)</strong> and <strong>Google OAuth</strong> (PKCE flow), protected by automated bot-mitigation checks (Cloudflare Turnstile). Biometric/passkey sign-in is currently disabled. You are solely responsible for maintaining the security of your email inbox, connected Google account, active browser sessions, and 6-digit OTP verification codes. Never share sign-in codes, callback links, or session access with anyone. While Owltside maintains technical, cryptographic, and procedural safeguards, you accept responsibility for any unauthorized access, misuse, or compromise arising from your carelessness, shared devices, or failure to secure your email or OTP codes. Notify <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a> immediately if you suspect unauthorized access.
+								4.3 <strong>Passwordless Sign-In &amp; Account Security:</strong> Owltside uses passwordless authentication via <strong>6-digit Email One-Time Passcodes (OTP)</strong> and <strong>Google OAuth</strong> (PKCE flow), protected by automated bot-mitigation checks (Cloudflare Turnstile). Biometric/passkey sign-in is currently disabled. You are solely responsible for maintaining the security of your email inbox, connected Google account, active browser sessions, and 6-digit OTP verification codes. Never share sign-in codes, callback links, or session access with anyone. While Owltside maintains technical, cryptographic, and procedural safeguards, you accept responsibility for any unauthorized access, misuse, or compromise arising from your carelessness, shared devices, or failure to secure your email or OTP codes. Notify <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a> immediately if you suspect unauthorized access.
 							</p>
 							<p>
 								4.4 We reserve the right to request additional verification information (including phone, government ID details, or Nigerian NUBAN payout verification in <em>Settings → Verification</em>) at any time, and to decline, suspend, or revoke access at our discretion where required information is not provided or compliance concerns arise. You acknowledge that Services are provided electronically and you are not entitled to demand in-person counter services at any office of Owltside.
@@ -415,7 +442,7 @@
 								<strong>15.1 Termination by Owltside:</strong> We may restrict, suspend, or terminate your access to all or any part of the Platform at any time, with or without prior notice, including for suspected breach of this T&amp;C, fraudulent transactions, underage use, or risk to other Users. We will cooperate fully with Nigerian law enforcement authorities, regulators, or court orders requiring disclosure of records associated with suspected unlawful conduct. Provisions relating to intellectual property, settlements, chargebacks, indemnification, limitation of liability, and dispute resolution survive any suspension or termination.
 							</p>
 							<p>
-								<strong>15.2 Account Deletion / Withdrawal by You:</strong> You have the right to stop using Owltside and delete your account at any time via <strong>Settings → Delete Account</strong> or by emailing <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a>. Deleting your account removes your public profile and sign-in access and may forfeit access to active Passes, chats, and organizer tools; certain anonymized or statutory transaction, audit, and settlement records are retained as required by law and described in our <a href="#privacy">Privacy Policy</a>.
+								<strong>15.2 Account Deletion / Withdrawal by You:</strong> You have the right to stop using Owltside and delete your account at any time via <strong>Settings → Delete Account</strong> or by emailing <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a>. Deleting your account removes your public profile and sign-in access and may forfeit access to active Passes, chats, and organizer tools; certain anonymized or statutory transaction, audit, and settlement records are retained as required by law and described in our <a href="#privacy">Privacy Policy</a>.
 							</p>
 
 							<h3>16. Representations and Warranties</h3>
@@ -451,7 +478,7 @@
 								20.1 This T&amp;C shall be governed by and construed in accordance with the <strong>Laws of the Federal Republic of Nigeria</strong>.
 							</p>
 							<p>
-								20.2 Any claim, controversy, complaint, or dispute arising out of or in connection with your use of the Platform (“Dispute”) shall first be addressed through good-faith mutual consultation between you and Owltside (initiated by written notice to <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a>). Any Dispute that cannot be resolved amicably within <strong>30 (thirty) days</strong> of formal written notice shall be referred to and finally resolved by arbitration in accordance with the <strong>Arbitration and Mediation Act, 2023</strong>. The parties shall jointly appoint a sole arbitrator. Where the parties are unable to agree on a sole arbitrator within <strong>14 (fourteen) days</strong> of a request to refer the Dispute to arbitration, either party may apply to the Chairman of the Chartered Institute of Arbitrators, UK (Nigeria Branch) to appoint the arbitrator. The seat and place of arbitration shall be <strong>Lagos State, Nigeria</strong>, and proceedings shall be conducted in the English language. The arbitral award shall be final and binding, and judgment upon the award may be entered in any court of competent jurisdiction. Notwithstanding the foregoing, Owltside reserves the right, at its option, to institute legal proceedings or seek urgent injunctive relief regarding any Dispute before any Nigerian court of competent jurisdiction.
+								20.2 Any claim, controversy, complaint, or dispute arising out of or in connection with your use of the Platform (“Dispute”) shall first be addressed through good-faith mutual consultation between you and Owltside (initiated by written notice to <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a>). Any Dispute that cannot be resolved amicably within <strong>30 (thirty) days</strong> of formal written notice shall be referred to and finally resolved by arbitration in accordance with the <strong>Arbitration and Mediation Act, 2023</strong>. The parties shall jointly appoint a sole arbitrator. Where the parties are unable to agree on a sole arbitrator within <strong>14 (fourteen) days</strong> of a request to refer the Dispute to arbitration, either party may apply to the Chairman of the Chartered Institute of Arbitrators, UK (Nigeria Branch) to appoint the arbitrator. The seat and place of arbitration shall be <strong>Lagos State, Nigeria</strong>, and proceedings shall be conducted in the English language. The arbitral award shall be final and binding, and judgment upon the award may be entered in any court of competent jurisdiction. Notwithstanding the foregoing, Owltside reserves the right, at its option, to institute legal proceedings or seek urgent injunctive relief regarding any Dispute before any Nigerian court of competent jurisdiction.
 							</p>
 
 							<h3>21. Severability and Miscellaneous Provisions</h3>
@@ -529,15 +556,15 @@
 
 							<h3>3. Legal Bases for Processing Your Personal Data</h3>
 							<p>
-								Under the <strong>Nigeria Data Protection Act, 2023 (NDPA)</strong>, We process personal data on one or more lawful grounds depending on the specific activity. Contact <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a> if you require clarity on the specific legal ground relied upon for any processing activity.
+								Under the <strong>Nigeria Data Protection Act, 2023 (NDPA)</strong>, We process personal data on one or more lawful grounds depending on the specific activity. Contact <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a> if you require clarity on the specific legal ground relied upon for any processing activity.
 							</p>
 							<h4>Consent and Access Rights</h4>
 							<ul>
-								<li>We obtain your consent for specific activities via signup tick-boxes or in-app toggles (such as optional Web Push notifications, analytics cookies, and personalized discovery). Where processing relies on consent, you may withdraw your consent at any time via Settings or in writing to <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a>, without affecting the lawfulness of prior processing.</li>
+								<li>We obtain your consent for specific activities via signup tick-boxes or in-app toggles (such as optional Web Push notifications, analytics cookies, and personalized discovery). Where processing relies on consent, you may withdraw your consent at any time via Settings or in writing to <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a>, without affecting the lawfulness of prior processing.</li>
 								<li>If We intend to process your personal data for a new purpose incompatible with the original purpose of collection, We will seek your prior consent where required by law.</li>
 								<li>In the event of any merger, acquisition, corporate reorganization, or transfer of all or part of Owltside’s business or assets, your personal data held with Owltside may be transferred or assigned to the successor controller/processor, and Owltside will ensure you are notified of such transfer as required by applicable law.</li>
 								<li>No consent shall be sought, given, or accepted in any circumstance that may engender direct or indirect propagation of atrocities, hate, child rights violations, criminal acts, or anti-social conduct.</li>
-								<li>You may request access to, or modification/rectification of, your personal data held by Us by emailing <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a> (or updating fields directly in Settings). To protect your account, We require reasonable verification of your identity before fulfilling access, modification, or erasure requests, and may decline manifestly unfounded or unlawful requests as permitted by the NDPA.</li>
+								<li>You may request access to, or modification/rectification of, your personal data held by Us by emailing <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a> (or updating fields directly in Settings). To protect your account, We require reasonable verification of your identity before fulfilling access, modification, or erasure requests, and may decline manifestly unfounded or unlawful requests as permitted by the NDPA.</li>
 							</ul>
 
 							<h4>Other Lawful Bases</h4>
@@ -602,7 +629,7 @@
 
 							<h3>9. Policy for Children (Strictly 18+)</h3>
 							<p>
-								Owltside does not knowingly solicit data from, market to, or allow accounts for anyone under the age of <strong>18</strong>. If you believe an account belongs to someone under 18, please flag the profile using the in-app <em>Report</em> button (<em>Person appears to be under 18</em>) or email <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a> so We can promptly investigate and remove unauthorized data.
+								Owltside does not knowingly solicit data from, market to, or allow accounts for anyone under the age of <strong>18</strong>. If you believe an account belongs to someone under 18, please flag the profile using the in-app <em>Report</em> button (<em>Person appears to be under 18</em>) or email <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a> so We can promptly investigate and remove unauthorized data.
 							</p>
 
 							<h3>10. International Transfer of Personal Data</h3>
@@ -619,7 +646,7 @@
 
 							<h3>12. Contact Us</h3>
 							<p>
-								If you have questions, comments, or data-rights requests regarding this Privacy Policy, please contact Owltside at <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a> or call <a href="tel:+2349071401036">+234 907 140 1036</a>.
+								If you have questions, comments, or data-rights requests regarding this Privacy Policy, please contact Owltside at <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a>, or call <a href={SUPPORT_TEL_URL}>{SUPPORT_PHONE_DISPLAY}</a> or message us on <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer external">WhatsApp</a>.
 							</p>
 						</div>
 					</section>
@@ -714,7 +741,7 @@
 								<strong>5.1 Client Responsibility &amp; In-App Refund Workflow:</strong> The Client bears ultimate financial responsibility for Ticket refunds, including refunds arising from Event cancellation, postponement, or material alteration. Where a Customer submits an eligible in-app Refund Request (including within Owltside’s 72-hour pre-event policy window or following an Event cancellation) and the refund is approved while funds remain in the Event’s Held Balance, the refunded Ticket amount is automatically deducted from the Event’s gross ledger so the Client’s net balance reconciles accurately. Where payouts have already been disbursed, the Client must promptly fund all owed Customer refunds directly or reimburse Owltside upon demand.
 							</p>
 							<p>
-								<strong>5.2 Mandatory Cancellation Notification:</strong> The Client must notify Owltside (<a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a>) and all Ticket holders (via Organizer Broadcast Announcement) of any planned Event cancellation or postponement at least <strong>five (5) Business Days</strong> prior to the scheduled Event start date (or immediately in the case of a sudden emergency/force majeure). Failure to provide timely notice may result in account suspension, forfeiture of organizer privileges, and administrative penalties.
+								<strong>5.2 Mandatory Cancellation Notification:</strong> The Client must notify Owltside (<a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a>) and all Ticket holders (via Organizer Broadcast Announcement) of any planned Event cancellation or postponement at least <strong>five (5) Business Days</strong> prior to the scheduled Event start date (or immediately in the case of a sudden emergency/force majeure). Failure to provide timely notice may result in account suspension, forfeiture of organizer privileges, and administrative penalties.
 							</p>
 
 							<h3>6. Client Indemnification</h3>
@@ -777,7 +804,7 @@
 								<li><strong>12.2 Amendments:</strong> Owltside may amend or supplement this Agreement from time to time and will provide notice via the Organizer Console, on the Platform, or by email.</li>
 								<li><strong>12.3 No Waiver &amp; Severability:</strong> No delay or failure by Owltside to exercise any right operates as a waiver; rights and remedies are cumulative. If any clause is held invalid or unenforceable, the remainder stays in full force and effect.</li>
 								<li><strong>12.4 No Assignment by Client:</strong> The Client may not assign, transfer, subcontract, or encumber any of its rights, duties, or settlement proceeds under this Agreement without Owltside’s prior written consent.</li>
-								<li><strong>12.5 Notices:</strong> Formal notices under this Agreement may be delivered electronically to the Client’s registered account email and to Owltside at <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a>.</li>
+								<li><strong>12.5 Notices:</strong> Formal notices under this Agreement may be delivered electronically to the Client’s registered account email and to Owltside at <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a>.</li>
 								<li><strong>12.6 Independent Contractor &amp; Brand Use:</strong> Owltside acts strictly as an independent technology contractor and not as a partner, joint venturer, employer, or agent of the Client. The Client shall not use Owltside’s logos or branding in external sponsorships or press materials in a manner that implies Owltside is the organizer or guarantor of an Event without Owltside’s prior written consent.</li>
 							</ul>
 
@@ -817,7 +844,7 @@
 								<a href="/settings">Settings → Help &amp; Legal</a> provides device toggles for optional <strong>Analytics</strong> and <strong>Personalization</strong> cookies, while essential authentication and checkout cookies remain active so the Platform can function securely. These preferences are saved on your current browser/device. Your web browser also lets you block or delete cookies, though disabling essential cookies will prevent sign-in and ticket checkout. Third-party services used for payments (Paystack), authentication (Supabase / Google), or bot protection (Cloudflare Turnstile) may set their own security cookies under their respective policies.
 							</p>
 							<p>
-								Manage your preferences anytime in <a href="/settings">Settings → Help &amp; Legal</a>, or email <a href="mailto:owltside.app@gmail.com">owltside.app@gmail.com</a> with any questions.
+								Manage your preferences anytime in <a href="/settings">Settings → Help &amp; Legal</a>, or email <a href={SUPPORT_MAILTO_URL}>{SUPPORT_EMAIL}</a> with any questions.
 							</p>
 						</div>
 					</section>
@@ -847,7 +874,7 @@
 						<div class="text-body-sm text-on-surface-variant">
 							<p class="font-semibold text-on-surface">Need help with an order, refund, or organizer account?</p>
 							<p class="mt-1">
-								Email <a href="mailto:owltside.app@gmail.com" class="text-primary underline">owltside.app@gmail.com</a> or call <a href="tel:+2349071401036" class="text-primary underline">+234 907 140 1036</a>.
+								Email <a href={SUPPORT_MAILTO_URL} class="text-primary underline">{SUPPORT_EMAIL}</a>, call <a href={SUPPORT_TEL_URL} class="text-primary underline">{SUPPORT_PHONE_DISPLAY}</a>, or message us on <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer external" class="text-primary underline">WhatsApp</a>.
 							</p>
 						</div>
 						<SocialLinks compact />

@@ -84,29 +84,24 @@ describe('no mobile or desktop biometric gate', () => {
 		delete (navigator as { credentials?: unknown }).credentials;
 	});
 
-	it.each(['/tickets', '//outside.example', '/', '/auth/login'])('sends signed-in splash visitors straight to a safe destination: %s', async (next) => {
-		vi.useFakeTimers();
+	it.each(['/tickets', '//outside.example', '/', '/auth/login'])('sends signed-in visitors straight to a safe destination: %s', async (next) => {
 		page.data.session = session;
 		page.url = new URL(`https://owltside.example/?next=${encodeURIComponent(next)}`) as typeof page.url;
 		render(SplashPage);
 		await tick();
-		expect(screen.getByRole('progressbar', { name: 'Loading Owltside' })).toHaveAttribute('aria-valuenow', '0');
-		await vi.advanceTimersByTimeAsync(180);
-		const midNow = Number(screen.getByRole('progressbar', { name: 'Loading Owltside' }).getAttribute('aria-valuenow'));
-		expect(midNow).toBeGreaterThan(0);
-		await vi.advanceTimersByTimeAsync(4_000);
-		expect(screen.getByRole('progressbar', { name: 'Loading Owltside' })).toHaveAttribute('aria-valuenow', '100');
+		// The landing page is server-rendered and indexable, so the redirect is
+		// immediate rather than a timed splash bar.
+		expect(screen.queryByRole('progressbar', { name: 'Loading Owltside' })).not.toBeInTheDocument();
 		expect(mocks.goto).toHaveBeenCalledWith(next === '/tickets' ? '/tickets' : '/home', { replaceState: true });
 		expect(screen.queryByText(/Face ID|fingerprint/i)).not.toBeInTheDocument();
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
-	it('still sends signed-out splash visitors to email sign-in', async () => {
-		vi.useFakeTimers();
-		render(SplashPage);
+	it('keeps signed-out visitors on the crawlable landing page', async () => {
+		render(SplashPage, { props: { data: { origin: 'https://owltside.example', upcoming: [], featured: null, cities: [] } as never } });
 		await tick();
-		await vi.advanceTimersByTimeAsync(4_000);
-		expect(mocks.goto).toHaveBeenCalledWith('/auth/login', { replaceState: true });
+		expect(mocks.goto).not.toHaveBeenCalled();
+		expect(screen.getByRole('heading', { level: 1, name: /Find your next event in Nigeria/i })).toBeInTheDocument();
 	});
 
 	it('does not offer biometric controls in security settings', () => {

@@ -47,6 +47,17 @@
 import { requestEventPromo } from '$lib/utils/promo-client';
 import type { MessageRequest, ResolvedPromo } from '$lib/types';
 	import { categories } from '$components/iconMap';
+	import Seo from '$lib/seo/Seo.svelte';
+	import {
+		SITE_OG_IMAGE,
+		breadcrumbJsonLd,
+		eventJsonLd,
+		eventSeoDescription,
+		eventSeoTitle,
+		faqJsonLd,
+		organizationJsonLd,
+		siteOrigin
+	} from '$lib/seo/site';
 
 	let { data } = $props();
 	const event = $derived(data.event);
@@ -67,6 +78,20 @@ import type { MessageRequest, ResolvedPromo } from '$lib/types';
 		categories.find((category) => category.id === event.category)?.label ?? event.category.replaceAll('_', ' ')
 	);
 	const session = $derived(page.data.session);
+	const origin = $derived(siteOrigin(page.url.origin));
+	const jsonLd = $derived([
+		organizationJsonLd(origin),
+		breadcrumbJsonLd(
+			[
+				{ name: 'Home', path: '/' },
+				{ name: 'Events', path: '/explore' },
+				{ name: event.title, path: `/events/${event.slug}` }
+			],
+			origin
+		),
+		eventJsonLd(event, origin),
+		faqJsonLd(event.faqs ?? [])
+	]);
 	const isOrganizer = $derived(session?.userId === event.organizer.id);
 	// Reporting is for everyone except the organizer of this listing.
 	let reportOpen = $state(false);
@@ -262,7 +287,18 @@ import type { MessageRequest, ResolvedPromo } from '$lib/types';
 	}
 </script>
 
-<svelte:head><title>{event.title} • Owltside</title></svelte:head>
+<!-- Public event page: indexable, with schema.org/Event so Google can show
+     the date, venue, price and availability directly in search results. -->
+<Seo
+	title={eventSeoTitle(event)}
+	description={eventSeoDescription(event)}
+	path="/events/{event.slug}"
+	type="article"
+	image={event.cover?.src ?? SITE_OG_IMAGE}
+	robots="index"
+	{origin}
+	{jsonLd}
+/>
 
 <!-- ── desktop (md+) event detail + ticket selector per the desktop design
      source, themed with Evently Pulse tokens; mobile below unchanged ── -->

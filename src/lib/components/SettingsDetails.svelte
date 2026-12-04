@@ -34,6 +34,7 @@
 		showDeviceNotification
 	} from '$lib/push.client';
 	import type { ApprovalRequest } from '$lib/types';
+	import { SUPPORT_EMAIL } from '$lib/constants/contact';
 	import ApprovalNotice from '$components/ApprovalNotice.svelte';
 	import Sheet from '$components/Sheet.svelte';
 	import ImageCropSheet from '$components/ImageCropSheet.svelte';
@@ -901,14 +902,14 @@
 			<label class="flex items-center justify-between gap-3 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 cursor-pointer"><span><span class="block text-body-sm font-semibold text-on-surface">Personalization cookies</span><span class="block text-xs text-on-surface-variant">Remember discovery preferences.</span></span><input type="checkbox" checked={appSettings.value.cookies.personalization} onchange={() => toggleCookie('personalization')} class="w-4 h-4 accent-primary" /></label>
 		</div>
 		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-			<a href="mailto:owltside.app@gmail.com?subject=Owltside%20Support" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span class="flex items-center gap-2"><HelpCircle class="w-4 h-4 text-primary" /> Help Center</span><ExternalLink class="w-3.5 h-3.5" /></a>
+			<a href="mailto:{SUPPORT_EMAIL}?subject=Owltside%20Support" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span class="flex items-center gap-2"><HelpCircle class="w-4 h-4 text-primary" /> Help Center</span><ExternalLink class="w-3.5 h-3.5" /></a>
 			<a href="/legal#refunds" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span>Refund Policy</span><ExternalLink class="w-3.5 h-3.5" /></a>
 			<a href="/legal#terms" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span>Terms of Use</span><ExternalLink class="w-3.5 h-3.5" /></a>
 			<a href="/legal#privacy" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span>Privacy Policy</span><ExternalLink class="w-3.5 h-3.5" /></a>
 			<a href="/legal#tsa" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span>Ticket Services Agreement</span><ExternalLink class="w-3.5 h-3.5" /></a>
 			<a href="/legal#cookies" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span>Cookie settings & policy</span><ExternalLink class="w-3.5 h-3.5" /></a>
 			<a href="/legal#licenses" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span>Licenses & attribution</span><ExternalLink class="w-3.5 h-3.5" /></a>
-			<a href="mailto:owltside.app@gmail.com?subject=Owltside%20Safety" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span class="flex items-center gap-2"><Moon class="w-4 h-4 text-primary" /> Safety & accessibility</span><Mail class="w-3.5 h-3.5" /></a>
+			<a href="mailto:{SUPPORT_EMAIL}?subject=Owltside%20Safety" class="flex items-center justify-between gap-2 rounded-lg border border-surface-glass-border bg-surface-container-high/50 px-3 py-3 text-body-sm text-on-surface hover:bg-surface-container-high"><span class="flex items-center gap-2"><Moon class="w-4 h-4 text-primary" /> Safety & accessibility</span><Mail class="w-3.5 h-3.5" /></a>
 		</div>
 	</section>
 	{/if}
