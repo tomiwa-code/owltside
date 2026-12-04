@@ -12,6 +12,18 @@ import { env as publicEnv } from '$env/dynamic/public';
 const PRODUCTION = process.env.NODE_ENV === 'production';
 
 /**
+ * The public, crawlable surface. Every other route is private app surface
+ * (wallet, inbox, organizer console, checkout, settings, auth, API) and is
+ * served an `X-Robots-Tag: noindex` header so it cannot leak into search
+ * results even when it is linked from somewhere public.
+ *
+ * Kept here as literal patterns rather than an import so the hook has no
+ * dependency on app modules.
+ */
+const PUBLIC_ROUTE = /^\/(?:$|home\/?$|explore\/?$|events\/[^/]+\/?$|users\/[^/]+\/?$|legal\/?$)/;
+const CRAWLABLE_FILE = /^\/(?:robots\.txt|sitemap\.xml|manifest\.webmanifest|icons\/|favicon\.ico)/;
+
+/**
  * Refuse to start a production deployment that has no database. Previously a
  * missing Supabase key silently switched the app into demo mode, where any
  * six-digit code signs a visitor in and every payment "verifies".
@@ -63,8 +75,19 @@ function contentSecurityPolicy(): string {
 	].join('; ');
 }
 
-function decorate(response: Response): Response {
+function decorate(response: Response, path?: string): Response {
 	response.headers.set('x-content-type-options', 'nosniff');
+	if (
+		path &&
+		!PUBLIC_ROUTE.test(path) &&
+		!CRAWLABLE_FILE.test(path) &&
+		!path.startsWith('/_app/') &&
+		!path.startsWith('/api/') &&
+		path !== '/sw.js' &&
+		(response.headers.get('content-type')?.includes('text/html') ?? false)
+	) {
+		response.headers.set('x-robots-tag', 'noindex, nofollow');
+	}
 	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
 	response.headers.set('permissions-policy', 'camera=(self), microphone=(), geolocation=(self), payment=()');
 	response.headers.set('cross-origin-opener-policy', 'same-origin');
@@ -209,12 +232,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Synthetic events (unit tests, internal calls) carry no real Request; the
 	// limiter only makes sense for traffic that actually arrived over HTTP.
 	const limited = event?.request ? rateLimited(event) : null;
-	if (limited) return decorate(limited);
+	if (limited) return decorate(limited, event.url.pathname);
 
 	// Image routes read one column with the anonymous client. Running the
 	// session/profile lookup for them would add an auth round trip and a
 	// profile read per image — the exact cost this change removes.
-	if (event.url.pathname.startsWith('/api/media/')) return decorate(await resolve(event));
+	if (event.url.pathname.startsWith('/api/media/')) return decorate(await resolve(event), event.url.pathname);
 
 	const isDemo = demoModeEnabled();
 	event.locals.demoMode = isDemo;
@@ -223,7 +246,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Exchange the PKCE code before validating/refreshing an old session.
 	// A failed old-session refresh may otherwise remove the in-flight verifier.
 	if (isAuthReturn(event.url)) {
-		const response = decorate(await resolve(event));
+		const response = decorate(await resolve(event), event.url.pathname);
 		response.headers.set('cache-control', 'private, no-store');
 		response.headers.set('referrer-policy', 'no-referrer');
 		return response;
@@ -258,10 +281,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 								headers: {
 									location: `/auth/login?error=${encodeURIComponent(reason)}`
 								}
-							})
+							}),
+							event.url.pathname
 						);
 					}
-					return decorate(await resolve(event));
+					return decorate(await resolve(event), event.url.pathname);
 				}
 				if (!profile) {
 					const rawHandle =
@@ -354,5 +378,5 @@ export const handle: Handle = async ({ event, resolve }) => {
 		};
 	}
 
-	return decorate(await resolve(event));
+	return decorate(await resolve(event), event.url.pathname);
 };

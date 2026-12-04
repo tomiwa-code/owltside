@@ -36,6 +36,15 @@ import DesktopHomeFeed from '$components/DesktopHomeFeed.svelte';
 		selectVerifiedOrganizers
 	} from '$lib/utils/organizers';
 	import type { CategoryId, EventItem } from '$lib/types';
+	import Seo from '$lib/seo/Seo.svelte';
+	import SiteFooter from '$components/SiteFooter.svelte';
+	import {
+		breadcrumbJsonLd,
+		itemListJsonLd,
+		organizationJsonLd,
+		siteOrigin,
+		websiteJsonLd
+	} from '$lib/seo/site';
 
 	let { data } = $props();
 
@@ -71,6 +80,7 @@ import DesktopHomeFeed from '$components/DesktopHomeFeed.svelte';
 	// Server-rendered events seed TanStack's cache (`initialData`), so the first
 	// client render never repeats the request the load already made. The
 	// catalogue is also mirrored to localStorage for a cold PWA start.
+	
 	const events = createAppQuery(() => eventsQueryOptions(data.events));
 
 	const list = $derived(events.data ?? []);
@@ -85,6 +95,16 @@ import DesktopHomeFeed from '$components/DesktopHomeFeed.svelte';
 		[...list].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt)).slice(0, 4)
 	);
 	const verifiedOrganizers = $derived(selectVerifiedOrganizers(list, userLocation, 5));
+	const origin = $derived(siteOrigin(page.url.origin));
+	const jsonLd = $derived([
+		organizationJsonLd(origin),
+		websiteJsonLd(origin),
+		breadcrumbJsonLd([
+			{ name: 'Home', path: '/' },
+			{ name: 'Event feed', path: '/home' }
+		], origin),
+		itemListJsonLd(list, origin, 'Events happening in Nigeria now')
+	]);
 	const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`);
 
 	let category = $state<CategoryId>('all');
@@ -122,7 +142,13 @@ import DesktopHomeFeed from '$components/DesktopHomeFeed.svelte';
 	}
 </script>
 
-<svelte:head><title>Home • Owltside</title></svelte:head>
+<Seo
+	title="Event feed — What is happening in Nigeria today | Owltside"
+	description="The live Owltside feed: events happening near you today and this week across Lagos, Abuja and Nigeria, with tickets priced in NGN and QR gate passes."
+	path="/home"
+	robots="index"
+	{jsonLd}
+/>
 
 <!-- desktop (md+) composition — see DesktopHomeFeed; mobile feed below is unchanged -->
 <DesktopHomeFeed events={list} {userLocation} {verifiedOrganizers} />
@@ -132,6 +158,10 @@ import DesktopHomeFeed from '$components/DesktopHomeFeed.svelte';
 
 <main class="flex flex-col relative w-full  pb-28 md:pb-16 bg-surface min-h-dvh">
 	<div class="flex flex-col w-full px-margin md:max-w-5xl md:mx-auto pb-space-xl gap-space-lg">
+		<!-- The desktop composition renders the page's visible H1 ("Live Signals &
+		     Gatherings"). The mobile feed has no top-level heading, so screen readers
+		     and crawlers resolving the document outline get this one instead. -->
+		<h1 class="sr-only">Events happening in Nigeria today — Owltside event feed</h1>
 		<!-- location + currency + search -->
 		<div class="flex flex-col gap-space-sm pt-space-xs">
 			<div class="flex items-center justify-between">
@@ -275,3 +305,5 @@ import DesktopHomeFeed from '$components/DesktopHomeFeed.svelte';
 	</div>
 </main>
 </div>
+
+<SiteFooter />

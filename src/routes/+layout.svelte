@@ -89,8 +89,15 @@
 	});
 </script>
 
+<!--
+	A per-route <Seo> (src/lib/seo/Seo.svelte) always wins: SvelteKit keeps the
+	deepest-level <title> and appends the rest, so this block is the safe default
+	for screens that do not set their own metadata (and for crawlers that fetch a
+	URL we forgot to tag). It deliberately does not inject a canonical URL — a
+	wrong canonical is worse than none.
+-->
 <svelte:head>
-	<title>Owltside — Events & Tickets</title>
+	<title>Owltside — Event Tickets & QR Gate Passes in Nigeria</title>
 </svelte:head>
 
 <QueryClientProvider client={queryClient}>

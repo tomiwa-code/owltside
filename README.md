@@ -9,6 +9,45 @@ The UI implements the provided design sources exactly (the “Evently Pulse”
 visual language: deep-slate glassmorphism, Space Grotesk / Inter /
 JetBrains Mono, indigo `#c0c1ff` primary, coral/cyan accents).
 
+## Search visibility (public web only)
+
+Only the public web surface is crawlable, and it is crawlable **without
+JavaScript** — the landing page, event pages and sitemap are server-rendered so
+Googlebot, Bingbot and social preview agents see real content on the first byte.
+
+| Surface | Indexed | What it ships |
+| --- | --- | --- |
+| `/` | yes | Server-rendered catalogue, FAQ, `Organization`, `WebSite` + `SearchAction`, `ItemList`, `FAQPage` |
+| `/home` | yes | Live feed, `ItemList` of what is on |
+| `/explore` | yes | Hub, `ItemList` |
+| `/explore?zone=Lagos`, `/explore?category=music` | yes | Long-tail city/category pages, self-canonical |
+| `/explore?q=…`, price/gate filters | no | `noindex, follow`, canonical back to `/explore` |
+| `/events/[slug]` | yes | `schema.org/Event` with NGN offers, `FAQPage`, breadcrumbs |
+| `/users/[handle]` | yes | `ProfilePage` + `Person`, links to hosted events |
+| `/legal` | yes | Policies, `Organization`, breadcrumbs |
+| `/tickets`, `/inbox`, `/checkout`, `/organizer`, `/settings`, `/profile`, `/notifications`, `/auth/*`, `/api/*` | no | `X-Robots-Tag: noindex, nofollow` + `Disallow` in robots.txt |
+
+Everything is derived from one module (`src/lib/seo/site.ts`) and one component
+(`src/lib/seo/Seo.svelte`), so the title, description, canonical, Open Graph
+card and JSON-LD cannot drift apart. `/sitemap.xml` and `/robots.txt` are
+generated from the same data (the sitemap only lists pages that actually exist,
+including live city/category facets).
+
+**Deploy checklist**
+
+1. Set `PUBLIC_APP_URL` to the real origin (e.g. `https://owltside.com`) — it is
+   the source of every canonical and Open Graph URL.
+2. Submit `https://<origin>/sitemap.xml` in Google Search Console and Bing Webmaster
+   Tools, and verify the domain property.
+3. Check a rich result for one event in the
+   [Rich Results Test](https://search.google.com/test/rich-results).
+4. Sitelinks under the brand result are earned, not declared: Google builds them
+   from an internal link graph plus `WebSite`/`SearchAction` data. The footer,
+   the landing-page city/category hub and the sitemap exist to feed that graph —
+   links there should stay descriptive (`/explore?zone=Lagos`, not "click here").
+
+Preview OG cards locally at `http://localhost:5173/og-image.png` (1200×630).
+
 ## Run it
 
 ```bash
