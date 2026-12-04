@@ -7,8 +7,9 @@ import { page } from '../mocks/app-state';
 import type { Session } from '$lib/types';
 
 const contacts = [
-	{ label: 'owltside.app@gmail.com', href: 'mailto:owltside.app@gmail.com' },
-	{ label: '+2349071401036', href: 'tel:+2349071401036' }
+	{ label: 'support@owltside.com', href: 'mailto:support@owltside.com' },
+	{ label: '+234 907 140 1036', href: 'tel:+2349071401036' },
+	{ label: 'WhatsApp · +234 907 140 1036', href: 'https://wa.me/2349071401036' }
 ];
 const socials = [
 	{ name: 'Instagram', href: 'https://instagram.com/owltside' },
@@ -75,7 +76,7 @@ describe('settings contact and social links', () => {
 		render(SettingsContact);
 
 		const links = screen.getAllByRole('link');
-		expect(links).toHaveLength(5);
+		expect(links).toHaveLength(6);
 		for (const link of links) {
 			await user.tab();
 			expect(link).toHaveFocus();
